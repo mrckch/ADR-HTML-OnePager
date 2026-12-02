@@ -212,6 +212,21 @@
     .tb-btn--reset { background: transparent; color: var(--fg-muted); font-weight: 500; }
     @media (hover: hover) { .tb-btn--reset:hover { color: var(--red); border-color: var(--red); } }
     @media (max-width: 600px) { .tb-btn .label { display: none; } }
+    /* Handy hochkant: Leiste in einer Zeile (≈ 52 px statt drei Zeilen) */
+    @media (max-width: 600px) {
+      .topbar { flex-wrap: nowrap; gap: var(--space-2); min-height: 0;
+                padding: 4px var(--space-3); }
+      .topbar__brand { flex-wrap: nowrap; gap: var(--space-2); }
+      .topbar__title { flex: 0 1 auto; min-width: 0; font-size: var(--fs-xs); letter-spacing: .04em; }
+      .save-status { gap: 0; }                          /* nur der Punkt; Text bleibt für Vorleser */
+      .save-status > :not(.save-dot) { position: absolute; width: 1px; height: 1px;
+                                       overflow: hidden; clip: rect(0 0 0 0); }
+      .progress { flex-shrink: 0; }
+      .progress__bar { display: none; }                  /* Zahl reicht */
+      .topbar nav { gap: 4px; }
+      .tb-btn { padding: 0; justify-content: center; width: var(--tap); }
+      .tb-btn > [aria-hidden="true"] { font-size: 1.1rem; }
+    }
 
     /* ===================================================================
        Page-Container und Header
@@ -250,6 +265,12 @@
       .content     { padding: var(--space-5) var(--space-4) var(--space-6); }
     }
     .prose { max-width: 65ch; }
+    @media (max-width: 600px) {                          /* Handy: Kopf kompakt */
+      .page-header { padding: var(--space-4) var(--space-4) var(--space-3); }
+      .page-header h1 { margin-bottom: var(--space-2); }
+      .meta-row { gap: var(--space-2) var(--space-4); margin-top: var(--space-2); }
+      .meta-field input { width: 9em; }
+    }
 
     /* ===================================================================
        ADR-0015 — Inhalts-Boxen
