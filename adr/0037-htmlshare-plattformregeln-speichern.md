@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Datum:** 2026-12-02
 - **Betrifft:** Speichern, Export, Namensfeld, Vorrang zwischen HTML-Share und diesen ADRs
-- **Ändert:** [ADR-0002](0002-localstorage-persistenz.md), [ADR-0020](0020-html-export-mit-state.md) (für Seiten auf HTML-Share)
+- **Ändert:** [ADR-0002](0002-state-persistenz-localstorage.md), [ADR-0020](0020-html-export-eingebetteter-state.md) (für Seiten auf HTML-Share)
 
 ## Kontext
 
