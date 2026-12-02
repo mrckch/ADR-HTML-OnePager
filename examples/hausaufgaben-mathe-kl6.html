@@ -36,6 +36,27 @@ input[type="text"],input[type="number"]{width:100%;font:inherit;color:var(--fg);
 @media (prefers-color-scheme:dark){.solution-content{background:#2a1814;}}
 .abgabe-box{background:var(--bg-info);border:1px solid var(--blue);border-left:4px solid var(--blue);border-radius:0 8px 8px 0;padding:16px 20px;margin-top:32px;}
 .abgabe-box strong{color:var(--blue);}
+
+/* ===== ADR-0036 Nachrüstung (Apple-Leitlinien, siehe ADR-HTML-OnePager) ===== */
+html{-webkit-text-size-adjust:100%;font-size:106.25%;}
+@supports (-webkit-touch-callout:none){html{font:-apple-system-body;}}
+@media print{html{font-size:100% !important;}}
+:root{--blue:#2A6CB8;--red:#A8473D;}
+@media (prefers-color-scheme:dark){:root{--navy:#8fa3d9;--fg-muted:#b4bac2;--blue:#6FB0E8;--red:#E29083;--green:#5DBA85;}}
+body{font-size:max(1rem,16px);}
+button,[role="button"],summary,select{min-height:44px !important;min-width:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+button:active{filter:brightness(.9);}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),textarea,select{font-size:max(1rem,16px) !important;min-height:44px !important;}
+label:has(> input[type="checkbox"]),label:has(> input[type="radio"]){min-height:44px;display:flex;align-items:center;gap:.6em;}
+.quiz-option,.check{min-height:44px;}
+.quiz-option label,.check label{min-height:44px;display:flex;align-items:center;flex:1;}
+.aufgabe__nr{color:#1a2340;}
+@media not (prefers-color-scheme:dark){.schwierigkeit,.stufe{color:#8A5A00;}}
+.stats{color:var(--fg-muted,#555a60);}
+@media (prefers-color-scheme:dark){.aufgabe--gate .aufgabe__nr{color:#0d1018;}}
+@media (hover:none){button:hover,.btn:hover{transform:none !important;}}
+@media print{button,[role="button"],summary,select,input,textarea,.quiz-option,.check,.quiz-option label,.check label{min-height:0 !important;}}
+/* ===== /ADR-0036 Nachrüstung ===== */
 </style>
 </head>
 <body>

@@ -164,6 +164,11 @@ mit „Kontrast erhöhen“, messbar statt nach Augenmaß.
 man rund zwei Zeilen weniger. Die Mindestmaße im Block der Nebenvorlagen stehen bewusst mit `!important`. Das
 Prüfskript misst mit Chromium, nicht Safari – es ersetzt den Test am Gerät nicht.
 
+**Nachrüsten:** `tools/ipad_nachruesten.py` setzt in fertige Seiten einen Block (Grundschrift, Dynamic Type,
+Tippflächen, Felder, alte v2-Farben nur bei altem Wert, Druck unverändert), Foliensätze ausgenommen; `--erneuern`
+ersetzt einen alten Block. Am 02.12.2026 auf alle Beispiele angewandt: vorher 35–419 Meldungen je Seite, danach
+0–20, keine Skriptfehler; die Reste sind seitenspezifische Farben.
+
 **Erledigt am 02.12.2026:** Statt `confirm()` fragen Fachwörter-Training (Markierungen löschen), Audio-Aufnahme
 und Lernportfolio (Eintrag löschen) jetzt **am Knopf selbst**: erstes Tippen zeigt „… Nochmal tippen“, das zweite
 führt aus, nach 4 s fällt der Knopf zurück. Meldungen der Audio-Aufnahme als Toast oder Hinweis am Element.
