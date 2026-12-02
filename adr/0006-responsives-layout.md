@@ -60,6 +60,10 @@ img, svg { max-width: 100%; height: auto; }
 .fullscreen { min-height: 100vh; min-height: 100dvh; }
 ```
 
+### Nachtrag 2026-12-02: Apple-Leitlinien ([ADR-0036](0036-apple-leitlinien-ipad-iphone.md))
+
+Maßstab ist das **iPad**, danach das iPhone. Die Seite muss in der geteilten Ansicht ab **320 px** ohne waagerechtes Scrollen funktionieren; gestaltet wird nach verfügbarer Breite, nie nach Gerät oder `orientation`. Die Grundschrift folgt am iPad der eingestellten Textgröße (Dynamic Type), darum alle Größen in `rem`/`em` und keine festen Höhen. Hover-Effekte nur in `@media (hover: hover)`. Prüfen mit `tools/ipad_pruefen.py`.
+
 ## Alternativen
 
 - **Desktop-First mit Skalierung nach unten:** Verworfen — schmale Screens sind die häufigsten, also dort optimieren.

@@ -100,6 +100,10 @@ Mit dem Präsentations-Profil ([ADR-0032](0032-praesentations-variante.md)) komm
 
 Automatik nach OS-Einstellung mit `data-theme="light"` als Notausgang. **Ausnahme Projektion:** Das Präsentations-Template dreht diese Logik um ([ADR-0032](0032-praesentations-variante.md), Entscheidung 7) — projizierte Flächen rendern unabhängig vom OS hell, Dunkel ist dort eine bewusste Wahl der Lehrkraft, keine Automatik.
 
+### Nachtrag 2026-12-02: Apple-Leitlinien ([ADR-0036](0036-apple-leitlinien-ipad-iphone.md))
+
+Weiße Schrift auf Orange und orange Schrift auf Weiß erreichen mit `#FF5E14` nur 3 : 1 – am Bildschirm (Übersicht, Lernspiele) ist Orange im hellen Modus deshalb `#C2470C`; der Beamer-Foliensatz behält `#FF5E14` für große Flächen und große Schrift. Schrift und Tippflächen wie in ADR-0036.
+
 ## Alternativen
 
 - **v2 für alles, auch Bildschirm und Projektion:** Konsistent, aber am falschen Medium: Creme-Flächen werden am Beamer grau, Serif-Überschriften und Haarlinien tragen auf Projektionsdistanz nicht. Verworfen.

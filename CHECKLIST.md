@@ -41,7 +41,7 @@ Vor dem Hochladen jeden Onepager einmal durchgehen. Abgeleitet aus den
 - [ ] `env(safe-area-inset-*)` als Body-Padding vorhanden
 - [ ] Topbar bleibt beim Scrollen oben sichtbar (`position: sticky`)
 - [ ] Auf iPhone getestet: Menü nicht unter Notch/Statusleiste verdeckt
-- [ ] Buttons sind mindestens 44×44 px groß
+- [ ] Buttons sind mindestens 44×44 px groß (misst `tools/ipad_pruefen.py`)
 - [ ] Auf schmalen Screens: Button-Labels brechen nicht unschön um
 
 ## 4. Responsives Layout (ADR-0006)
@@ -84,6 +84,23 @@ Vor dem Hochladen jeden Onepager einmal durchgehen. Abgeleitet aus den
 - [ ] Safari (iOS — echtes Gerät oder iOS-Simulator)
 - [ ] Firefox (Desktop)
 - [ ] Sticky-Menü, Modal, Export/Import in jedem Browser kurz angetippt
+
+## 7a. iPad-Test (ADR-0036)
+
+Erst messen: `python3 tools/ipad_pruefen.py seite.html` muss „Alles ok.“ melden (iPad hoch/quer, geteilte
+Ansicht 320 px, iPhone; hell, dunkel, Kontrast erhöhen). Dann einmal am echten iPad:
+
+- [ ] Hoch- und Querformat, geteilte Ansicht (Seite neben einer anderen App): nichts abgeschnitten, kein waagerechtes Scrollen
+- [ ] Einstellungen › Anzeige & Helligkeit › Textgröße auf groß: Seite wächst mit, nichts überlappt
+- [ ] Bedienungshilfen › Anzeige & Textgröße › „Kontrast erhöhen“ und „Bewegung reduzieren“ an: lesbar, keine Animationen
+- [ ] Dunkelmodus: alles lesbar, Aufgabennummer, Dialoge heller als die Seite
+- [ ] Mit dem Pencil in ein Antwortfeld schreiben (Scribble): Feld springt nicht, Text kommt an
+- [ ] Zahl mit Komma eintippen (Zahlentastatur erscheint) → Rückmeldung stimmt
+- [ ] Fachbegriff eintippen: keine Autokorrektur, kein Großbuchstabe am Anfang
+- [ ] Zeichenfläche (wenn vorhanden): Hand auflegen malt nicht, ↶ holt Gelöschtes zurück
+- [ ] Zur anderen App wechseln und zurück: Eingaben noch da, Timer pausiert
+- [ ] Einmal auf dem iPhone: Antippen eines Felds zoomt nicht, Menü erreichbar
+- [ ] Texte sagen „tippe“, Knöpfe beginnen mit einem Verb, kein „OK“-Dialog
 
 ## 7b. Canvas / Export-Module (wenn aktiv)
 

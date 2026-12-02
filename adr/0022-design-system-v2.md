@@ -147,6 +147,10 @@ Anders als bei ADR-0008 sitzt der Inhalt nicht direkt auf dem Body-Hintergrund, 
 
 Auf mobilen Geräten (`max-width: 720px`) entfallen Margin und Shadow, der Container füllt die Bildschirmbreite.
 
+### Nachtrag 2026-12-02: Apple-Leitlinien ([ADR-0036](0036-apple-leitlinien-ipad-iphone.md))
+
+Bildschirm-Skala relativ und größer: `--fs-base` 15 px → `1rem` (17 px, folgt am iPad der Textgröße), `--fs-sm` → 15, `--fs-xs` → 13 (kleinste Stufe), `--fs-h3` → 20, `--fs-h2` → 22, `--fs-h1` 28–34; neu `--fs-input` (≥ 16 px) und `--tap` (44 px). Der Druck behält seine pt-Werte. Farben: `--blue` → `#2A6CB8`, `--red` → `#A8473D` (vorher unter 4,5 : 1), Dunkel `--navy` → `#8fa3d9`; Text auf Gold immer `#1a2340`; neue Blöcke für `prefers-contrast: more`.
+
 ## Alternativen
 
 - **Tailwind CSS / Bootstrap:** Weiterhin verworfen — selbe Begründung wie in ADR-0008 (externe Abhängigkeit oder zu viel ungenutztes CSS).

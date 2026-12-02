@@ -185,6 +185,10 @@ Beim Drucken wird das Canvas als statisches PNG ausgegeben (Browser-Default für
 
 Wichtig: weil Canvas-Inhalte beim Drucken nicht reflowen, sind sehr breite Canvases bei A4-Druck problematisch. Empfehlung: Canvas-Breite ≤ 760 px halten (passt in A4-Inhaltsbereich von ~700 px bei 18mm Rand).
 
+### Nachtrag 2026-12-02: Apple-Leitlinien ([ADR-0036](0036-apple-leitlinien-ipad-iphone.md))
+
+Rückgängig/Wiederholen als Knöpfe (das Grundgerüst fügt sie selbst ein, bis 50 Schritte), „Löschen“ ohne Rückfrage, weil rückgängig machbar. Handballen: Nach dem ersten Stift-Strich malt der Finger auf dieser Fläche nicht mehr. Punkt sofort beim Aufsetzen, Zwischenpunkte über `getCoalescedEvents()`. Druck nur, wenn der Stift ihn meldet (Pencil USB-C: kein Druck). Werkzeuge und Farbpunkte mit 44-px-Tippfläche.
+
 ## Alternativen
 
 - **SVG statt Canvas:** Vektorbasiert, sieht beim Druck besser aus, aber für freihändige Zeichnungen mit Tausenden Pfaden wird das DOM riesig. Verworfen.

@@ -220,8 +220,13 @@ function addEintrag(typ) {
   if (newEl) newEl.focus();
 }
 
-function removeEintrag(id) {
-  if (!confirm('Diesen Eintrag wirklich löschen?')) return;
+// ADR-0036: statt confirm() – erstes Tippen fragt am Knopf, zweites löscht
+function removeEintrag(id, btn) {
+  if (btn && btn.dataset.sicher !== '1') {
+    btn.dataset.sicher = '1'; const alt = btn.textContent; btn.textContent = 'Löschen? Nochmal tippen';
+    setTimeout(() => { if (btn.isConnected) { btn.textContent = alt; delete btn.dataset.sicher; } }, 4000);
+    return;
+  }
   const eintraege = getEintraege().filter(e => e.id !== id);
   setEintraege(eintraege);
   renderEintraege();
@@ -326,9 +331,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     container.addEventListener('click', e => {
-      if (e.target.closest('[data-action="remove"]')) {
+      const rm = e.target.closest('[data-action="remove"]');
+      if (rm) {
         const eintrag = e.target.closest('.eintrag');
-        if (eintrag) removeEintrag(eintrag.dataset.id);
+        if (eintrag) removeEintrag(eintrag.dataset.id, rm);
       }
     });
   }
