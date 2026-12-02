@@ -49,7 +49,7 @@ Hinter den Kulissen folgt die KI [`AI_GUIDE.md`](AI_GUIDE.md): erst Profil wähl
 
 > 💡 **Reine Info-Seite ohne Aufgaben** (z. B. Elterninfo, Aushang)? Dann nimm das schlanke Template [`templates/infoseite-boilerplate.html`](templates/infoseite-boilerplate.html) — es hat kein „Ergebnisse sichern", keine Eingaben, keine Persistenz, aber das gleiche Design und Druck-Layout. Profil: [`profiles/infoseite.md`](profiles/infoseite.md).
 
-> 📽️ **Foliensatz für den Beamer**? Dann nimm [`templates/praesentation-boilerplate.html`](templates/praesentation-boilerplate.html) — 16:9- oder 4:3-Folien, Blättern mit Pfeiltasten und Presenter-Clicker, schrittweises Aufdecken, Stift über der Folie, Handout-Druck. Profil: [`profiles/praesentation.md`](profiles/praesentation.md). Diese Variante nutzt das Design-System **v3 „Signal"** (ADR-0031), nicht das Arbeitsblatt-Design v2.
+> 📽️ **Foliensatz für den Beamer**? Dann nimm [`templates/praesentation-boilerplate.html`](templates/praesentation-boilerplate.html) — 16:9- oder 4:3-Folien, Blättern mit Pfeiltasten und Presenter-Clicker, schrittweises Aufdecken, Stift über der Folie, Handout-Druck. Profil: [`profiles/praesentation.md`](profiles/praesentation.md). Auch sie nutzt das Design-System **v4 „Schule“** (ADR-0038).
 
 > 🎲 **Lernspiel zum Üben**? Nimm eine der fünf Vorlagen in [`templates/lernspiel/`](templates/lernspiel/) — Escape-Room, Zielscheibe, Level-Abenteuer, Memory, 60-Sekunden-Challenge. Nur den Abschnitt `ANPASSEN` ändern. Welche Form zu welchem Inhalt passt: [`lernspiele/katalog.md`](lernspiele/katalog.md). Regeln: ADR-0033, Profil [`profiles/lernspiel.md`](profiles/lernspiel.md).
 
@@ -102,10 +102,10 @@ Hinter den Kulissen folgt die KI [`AI_GUIDE.md`](AI_GUIDE.md): erst Profil wähl
 | [Lernportfolio](profiles/lernportfolio.md) | Langzeit-Sammelmappe über Wochen/Monate. Listen-basiertes Schema (ADR-0025): beliebig viele Einträge mit Typ (Reflexion/Lernprodukt/Quelle), Tags und Filter. |
 | [Worked Examples](profiles/worked-examples.md) | Lösungsbeispiel-Methode (Sweller): Beispiel → faded Aufgabe → analoge Aufgabe. Forschungsbasiert (Cognitive Load Theory). Besonders für Anfänger:innen wirksam. |
 | [Info-Seite](profiles/infoseite.md) | **Statische** Informationsseite für Eltern/Schüler/Lehrer — ohne Aufgaben, ohne Eingaben, ohne Speichern. Nutzt das schlanke Template `infoseite-boilerplate.html` (ADR-0030). |
-| [Beamer-Präsentation](profiles/praesentation.md) | **Lehrerzentrierter Foliensatz** für die Projektion: 16:9/4:3, Tastatur- und Clicker-Navigation, schrittweises Aufdecken, Blackout, Stift-Overlay, Timer-Folien, Handout-Druck. Nutzt `praesentation-boilerplate.html` und Design v3 „Signal" (ADR-0031, ADR-0032). |
+| [Beamer-Präsentation](profiles/praesentation.md) | **Lehrerzentrierter Foliensatz** für die Projektion: 16:9/4:3, Tastatur- und Clicker-Navigation, schrittweises Aufdecken, Blackout, Stift-Overlay, Timer-Folien, Handout-Druck. Nutzt `praesentation-boilerplate.html` und Design v4 „Schule“ (ADR-0038, ADR-0032). |
 | [Fachwörter-Training](profiles/fachwoerter.md) | **Fachwörter eines Themas im Vokabelstil**: Karten, Test „Auswählen“ und „Schreiben“, Verlauf der Versuche. Eigene Blaupause `fachwoerter-boilerplate.html`, je Seite ändert sich nur ein Datenblock; `tools/fachwoerter_bauen.py` prüft die falschen Antworten. |
 | [Handyquiz](profiles/handyquiz.md) | **Kurzer Selbsttest am Handy**: eine/mehrere richtige Antworten, wahr/falsch, bei jedem Start neu gemischt. Jeder Distraktor zeigt auf eine Fehlvorstellung, am Ende stehen Punkte und mögliche Denkfehler. Nichts gespeichert. Blaupause `handyquiz-boilerplate.html`, `tools/handyquiz_bauen.py` (ADR-0035). |
-| [Lernspiel](profiles/lernspiel.md) | **Kurzes Spiel zum Üben** am Handy oder iPad: Escape-Room, Zielscheibe, Level-Abenteuer, Memory, 60-Sekunden-Challenge. Fünf Vorlagen in `templates/lernspiel/`, Spielregeln in ADR-0033 (Punkte je Runde, keine Ranglisten), Design v3 „Signal". |
+| [Lernspiel](profiles/lernspiel.md) | **Kurzes Spiel zum Üben** am Handy oder iPad: Escape-Room, Zielscheibe, Level-Abenteuer, Memory, 60-Sekunden-Challenge. Fünf Vorlagen in `templates/lernspiel/`, Spielregeln in ADR-0033 (Punkte je Runde, keine Ranglisten), Design v4 „Schule“. |
 
 Jedes Profil ist eine eigene Markdown-Datei mit konkreten Beispielen, empfohlenen Modulen und Anti-Patterns.
 
@@ -123,10 +123,10 @@ profiles/             Einsatz-Profile (style-guide-artig)
 templates/
   onepager-boilerplate.html    fertiges Template (interaktiv, mit Persistenz)
   infoseite-boilerplate.html   schlankes Template für statische Info-Seiten
-  praesentation-boilerplate.html  Beamer-Foliensatz (Design v3 „Signal")
+  praesentation-boilerplate.html  Beamer-Foliensatz (Design v4 „Schule“)
   fachwoerter-boilerplate.html Fachwörter-Training (Blaupause mit Datenblock)
   handyquiz-boilerplate.html   Handyquiz (Blaupause mit Datenblock, ADR-0035)
-  lernspiel/                   fünf Lernspiel-Vorlagen (Design v3 „Signal", ADR-0033)
+  lernspiel/                   fünf Lernspiel-Vorlagen (Design v4 „Schule“, ADR-0033)
   snippets/                    optionale Erweiterungs-Snippets
 examples/             Echte Beispiel-Onepager pro Profil
 lernspiele/           Katalog der Spielformen, Steckbriefe, Werkzeuge (füllen, testen), fertige Spiele
@@ -136,6 +136,7 @@ tools/
   fachwoerter_test.py          Fachwörter-Training im Browser durchspielen
   handyquiz_bauen.py           Handyquiz: Daten prüfen (Distraktor → Fehlvorstellung), Seite bauen
   handyquiz_test.py            Handyquiz im Browser durchspielen
+  design_v4.py                 Fertige Seiten auf Design v4 „Schule“ umstellen (ADR-0038)
   ipad_nachruesten.py          Fertige Seiten auf ADR-0036 nachrüsten (Block im <style>, Foliensätze ausgenommen)
   ipad_pruefen.py              Jede Seite auf iPad/iPhone messen: Tippflächen, Schrift, Felder, Kontrast, Breite (ADR-0036)
 AI_GUIDE.md           Workflow für KI-Assistenten
@@ -229,7 +230,7 @@ Du musst kein:e Softwareentwickler:in sein. Lehrer:innen, die ihre eigenen didak
 | [0019](adr/0019-canvas-stift-modul.md) | Canvas-Stift-Modul (Pointer-Events, Apple Pencil) | Accepted |
 | [0020](adr/0020-html-export-eingebetteter-state.md) | HTML-Export mit eingebettetem State | Accepted |
 | [0021](adr/0021-pdf-export-inline.md) | PDF-Export mit inline html2canvas + jsPDF | Accepted |
-| [0022](adr/0022-design-system-v2.md) | Aktualisiertes Design-System (Editorial) | Accepted |
+| [0022](adr/0022-design-system-v2.md) | Aktualisiertes Design-System (Editorial) | Superseded by [0038](adr/0038-design-system-v4-schule.md) (Aussehen) |
 | [0023](adr/0023-a4-druck-und-preview.md) | A4-Druck-Layout und A4-Preview-Modus | Accepted |
 | [0024](adr/0024-schichten-modell-profile.md) | Schichten-Modell: Core-ADRs + Einsatz-Profile (Meta) | Accepted |
 | [0026](adr/0026-tabellen-eingaben.md) | Tabellen-Eingaben (editierbare Tabellen) | Accepted |
@@ -238,13 +239,14 @@ Du musst kein:e Softwareentwickler:in sein. Lehrer:innen, die ihre eigenen didak
 | [0028](adr/0028-worked-examples.md) | Worked-Examples-Pattern (Lösungsbeispiele nach Sweller) | Accepted |
 | [0029](adr/0029-audio-aufnahmen.md) | Audio-Aufnahmen via MediaRecorder API | Accepted |
 | [0030](adr/0030-statische-infoseiten.md) | Statische Info-Seiten-Variante (Persistenz optional) | Accepted |
-| [0031](adr/0031-design-system-v3-signal.md) | Design-System v3 „Signal" (Bildschirm und Projektion) | Accepted |
+| [0031](adr/0031-design-system-v3-signal.md) | Design-System v3 „Signal" (Bildschirm und Projektion) | Superseded by [0038](adr/0038-design-system-v4-schule.md) (Aussehen) |
 | [0032](adr/0032-praesentations-variante.md) | Präsentations-Variante (Beamer-Foliensatz) | Accepted |
 | [0033](adr/0033-lernspiele.md) | Lernspiele (Spiel-Variante mit begrenzten Spielmechaniken) | Proposed |
 | [0034](adr/0034-tor-nur-an-geprueften-antworten.md) | Ein Tor öffnet nur an geprüften, richtigen Antworten | Accepted |
 | [0035](adr/0035-handyquiz-fehlvorstellungen.md) | Handyquiz: Distraktoren zeigen auf Fehlvorstellungen | Proposed |
 | [0036](adr/0036-apple-leitlinien-ipad-iphone.md) | Apple-Leitlinien: iPad zuerst, iPhone danach (Schrift, Tippflächen, Scribble, Pencil, Kontrast, Prüfskript) | Accepted |
 | [0037](adr/0037-htmlshare-plattformregeln-speichern.md) | HTML-Share: Speichern über den Server, kein Export und kein Namensfeld dort, Vorrang nach Thema | Accepted |
+| [0038](adr/0038-design-system-v4-schule.md) | Design-System v4 „Schule“: Schulblau #2460AE, hell, flach, eckig; ein Hauptknopf, Rot nur für Löschen | Accepted |
 
 | Status | Bedeutung |
 |---|---|

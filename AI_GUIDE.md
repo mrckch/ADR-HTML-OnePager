@@ -92,14 +92,14 @@ Verfügbare Demos (Stand 2026-05-22):
 
 Die Leitfrage ist das **Medium**: Papier/Tablet in Schülerhand, Bildschirm — oder Projektion an der Wand?
 
-- **Beamer-Foliensatz** (lehrerzentriert, wird projiziert — Einführung, Erklärsequenz, Besprechung, Elternabend)? → Nimm `templates/praesentation-boilerplate.html` (siehe [ADR-0032](adr/0032-praesentations-variante.md) und [`profiles/praesentation.md`](profiles/praesentation.md)). **Achtung:** diese Variante nutzt Design-System **v3 „Signal"** ([ADR-0031](adr/0031-design-system-v3-signal.md)) — kein Navy/Gold, keine Serif. Aufgaben-, Eingabe- und State-Schritte entfallen komplett.
-- **Lernspiel** (Üben am Bildschirm, Spielzustand statt Arbeitsblatt)? → Nimm eine Vorlage aus `templates/lernspiel/` (Form nach [`lernspiele/katalog.md`](lernspiele/katalog.md), Steckbrief in `lernspiele/steckbriefe/`) und ändere nur den Abschnitt `ANPASSEN`. Regeln: [ADR-0033](adr/0033-lernspiele.md), Profil [`profiles/lernspiel.md`](profiles/lernspiel.md); Design v3 „Signal". Die Schritte zu Aufgaben-Karten, State, Export und Druck entfallen.
+- **Beamer-Foliensatz** (lehrerzentriert, wird projiziert — Einführung, Erklärsequenz, Besprechung, Elternabend)? → Nimm `templates/praesentation-boilerplate.html` (siehe [ADR-0032](adr/0032-praesentations-variante.md) und [`profiles/praesentation.md`](profiles/praesentation.md)). Design v4 „Schule“ ([ADR-0038](adr/0038-design-system-v4-schule.md)). Aufgaben-, Eingabe- und State-Schritte entfallen komplett.
+- **Lernspiel** (Üben am Bildschirm, Spielzustand statt Arbeitsblatt)? → Nimm eine Vorlage aus `templates/lernspiel/` (Form nach [`lernspiele/katalog.md`](lernspiele/katalog.md), Steckbrief in `lernspiele/steckbriefe/`) und ändere nur den Abschnitt `ANPASSEN`. Regeln: [ADR-0033](adr/0033-lernspiele.md), Profil [`profiles/lernspiel.md`](profiles/lernspiel.md); Design v4 „Schule“. Die Schritte zu Aufgaben-Karten, State, Export und Druck entfallen.
 - **Fachwörter-Training** (Fachwörter eines Themas oder Buchabschnitts lernen und testen)? → Nicht von Hand bauen: Daten als JSON schreiben (Aufbau in [`profiles/fachwoerter.md`](profiles/fachwoerter.md)), dann `python3 tools/fachwoerter_bauen.py <daten>.json -o <seite>.html` (prüft die Testfragen und setzt den Datenblock in `templates/fachwoerter-boilerplate.html` ein) und `python3 tools/fachwoerter_test.py <seite>.html`. Am Programm der Blaupause für eine einzelne Seite nichts ändern.
 - **Handyquiz** (kurzer Selbsttest am Handy, Distraktoren als Fehlvorstellungen)? → Nicht von Hand bauen: erst die Fehlvorstellungen des Themas sammeln, dann die Fragen als JSON (Aufbau in [`profiles/handyquiz.md`](profiles/handyquiz.md), Regeln in [ADR-0035](adr/0035-handyquiz-fehlvorstellungen.md)), dann `python3 tools/handyquiz_bauen.py <daten>.json -o <seite>.html` und `python3 tools/handyquiz_test.py <seite>.html`. Am Programm der Blaupause für eine einzelne Seite nichts ändern.
 - **Reine Info-Seite** (kein Eingabebedarf — Elterninfo, Aushang, Handreichung, FAQ)? → Nimm `templates/infoseite-boilerplate.html` (statisch, ohne Persistenz, siehe [ADR-0030](adr/0030-statische-infoseiten.md) und [`profiles/infoseite.md`](profiles/infoseite.md)). Die folgenden Schritte zu Aufgaben/State entfallen dann.
-- **Alle anderen Profile** (mit Aufgaben, Eingaben, gespeicherten Ergebnissen)? → Nimm `templates/onepager-boilerplate.html` (Design-System v2, [ADR-0022](adr/0022-design-system-v2.md)).
+- **Alle anderen Profile** (mit Aufgaben, Eingaben, gespeicherten Ergebnissen)? → Nimm `templates/onepager-boilerplate.html` (Design-System v4 „Schule“, [ADR-0038](adr/0038-design-system-v4-schule.md)).
 
-**Nie zwei Design-Systeme in einer Datei mischen** ([ADR-0031](adr/0031-design-system-v3-signal.md)). Wenn die Lehrkraft Folien **und** Arbeitsblatt zur selben Stunde braucht: zwei Dateien bauen, nicht eine Mischform.
+**Ein Design für alles: v4 „Schule“** ([ADR-0038](adr/0038-design-system-v4-schule.md)) – Schulblau `#2460AE`, helle Grautöne, flach, Radien 2–4 px, keine Serifen, kein Gold/Orange; ein gefüllter Hauptknopf je Bereich, Rot nur für Löschen und „falsch“. Wenn die Lehrkraft Folien **und** Arbeitsblatt zur selben Stunde braucht: zwei Dateien bauen, nicht eine Mischform.
 
 Das große Boilerplate ist profil-neutral und enthält die universellen Module (localStorage, Save-Status, Toast, Reset-Dialog, A4-Druck, Print-Layout, …).
 
@@ -208,10 +208,10 @@ Diese Liste wird automatisch aus `profiles/` gepflegt — beim Lesen prüfe imme
 - [`profiles/lernportfolio.md`](profiles/lernportfolio.md) — Langzeit-Sammelmappe mit listen-basiertem Schema (ADR-0025, voll implementiert)
 - [`profiles/worked-examples.md`](profiles/worked-examples.md) — Lösungsbeispiele nach Sweller (Beispiel → Faded → Analog) — besonders für Anfänger:innen
 - [`profiles/infoseite.md`](profiles/infoseite.md) — statische Info-Seite (Eltern/Schüler/Lehrer), ohne Aufgaben/Eingaben/Persistenz; nutzt `templates/infoseite-boilerplate.html`
-- [`profiles/praesentation.md`](profiles/praesentation.md) — lehrerzentrierter Beamer-Foliensatz mit Schritt-Aufdecken, Stift-Overlay und Handout-Druck; nutzt `templates/praesentation-boilerplate.html` und Design v3 „Signal"
+- [`profiles/praesentation.md`](profiles/praesentation.md) — lehrerzentrierter Beamer-Foliensatz mit Schritt-Aufdecken, Stift-Overlay und Handout-Druck; nutzt `templates/praesentation-boilerplate.html` und Design v4 „Schule“
 - [`profiles/fachwoerter.md`](profiles/fachwoerter.md) — Fachwörter-Training aus der Blaupause mit Datenblock (Karten, zwei Tests, Verlauf); Bau- und Prüfskript in `tools/`
 - [`profiles/handyquiz.md`](profiles/handyquiz.md) — kurzer Selbsttest am Handy aus der Blaupause mit Datenblock; jeder Distraktor zeigt auf eine Fehlvorstellung (ADR-0035); Bau- und Prüfskript in `tools/`
-- [`profiles/lernspiel.md`](profiles/lernspiel.md) — kurzes Lernspiel am Bildschirm (Escape-Room, Zielscheibe, Level, Memory, 60 Sekunden); nutzt die Vorlagen in `templates/lernspiel/`, Design v3 „Signal" und die Spielregeln aus ADR-0033
+- [`profiles/lernspiel.md`](profiles/lernspiel.md) — kurzes Lernspiel am Bildschirm (Escape-Room, Zielscheibe, Level, Memory, 60 Sekunden); nutzt die Vorlagen in `templates/lernspiel/`, Design v4 „Schule“ und die Spielregeln aus ADR-0033
 
 ---
 

@@ -4,7 +4,7 @@
 - **Datum:** 2026-11-17
 - **Charakter:** Empfehlung / Style-Guide (siehe [ADR-0024](../adr/0024-schichten-modell-profile.md))
 
-> 📽️ **Dritte Variante** — nutzt [`templates/praesentation-boilerplate.html`](../templates/praesentation-boilerplate.html), **nicht** `onepager-boilerplate.html` und **nicht** `infoseite-boilerplate.html`. Grundlage: [ADR-0032](../adr/0032-praesentations-variante.md). Design: **v3 „Signal"** ([ADR-0031](../adr/0031-design-system-v3-signal.md)), nicht v2.
+> 📽️ **Dritte Variante** — nutzt [`templates/praesentation-boilerplate.html`](../templates/praesentation-boilerplate.html), **nicht** `onepager-boilerplate.html` und **nicht** `infoseite-boilerplate.html`. Grundlage: [ADR-0032](../adr/0032-praesentations-variante.md). Design: **v4 „Schule“** ([ADR-0031](../adr/0031-design-system-v3-signal.md)), nicht v2.
 
 ## Was ist das?
 
@@ -32,7 +32,7 @@ Typische Einsätze:
 | ADR | Besondere Relevanz |
 |---|---|
 | [ADR-0032](../adr/0032-praesentations-variante.md) | **Definiert dieses Profil** — Folien-Geometrie, Navigation, Schritt-Aufdecken, Handout-Druck |
-| [ADR-0031](../adr/0031-design-system-v3-signal.md) | Design-System **v3 „Signal"** — kräftige Flächen und harte Kontraste überleben einen Beamer im hellen Raum |
+| [ADR-0038](../adr/0038-design-system-v4-schule.md) | Design-System **v4 „Schule“** (löst v3 „Signal“ ab) — Kopf in Schulblau, klare Kontraste für den Beamer |
 | [ADR-0009](../adr/0009-barrierefreiheit-lesbarkeit.md) | Neu gelesen als **Lesbarkeit aus der letzten Reihe**; außerdem vollständige Tastatursteuerung — am Beamer ist die Tastatur das Hauptbedienmittel |
 | [ADR-0019](../adr/0019-canvas-stift-modul.md) | Stift als **transparentes Overlay über der Folie** — Tafelanschrift auf der Projektion |
 | [ADR-0015](../adr/0015-inhalts-boxen.md) | Boxen (Merke/Info/Tipp/Warn) in Projektionsgröße — das zentrale Strukturmittel innerhalb einer Folie |
@@ -40,7 +40,7 @@ Typische Einsätze:
 
 ## Core-ADRs abweichend oder weniger relevant
 
-- **ADR-0022 (Design-System v2):** gilt hier **nicht** — Projektion läuft auf v3 „Signal" ([ADR-0031](../adr/0031-design-system-v3-signal.md)). Kein Mischen: keine Navy/Gold-Elemente im Foliensatz.
+- **Design:** v4 „Schule“ ([ADR-0038](../adr/0038-design-system-v4-schule.md)), wie alle anderen Seiten.
 - **ADR-0022/0031 (Dark-Mode-Automatik):** bewusst abgeschaltet. Der Foliensatz startet **hell**, unabhängig vom OS; `t` schaltet auf dunkel oder hohen Kontrast ([ADR-0032](../adr/0032-praesentations-variante.md), Entscheidung 7).
 - **ADR-0007/0023 (A4-Druck):** bleiben in Kraft, aber das Druck-Ziel ist ein **Handout** — `data-handout="notizen"` (Folie plus Notizenspalte, ca. 3 pro Seite) oder `"kompakt"` (zweispaltig, ca. 8 pro Seite) —, nicht die Folie selbst.
 - **ADR-0005 (Sticky-Topbar):** entfällt — eine Steuerleiste blendet sich nach wenigen Sekunden aus, statt dauerhaft Projektionsfläche zu kosten.
