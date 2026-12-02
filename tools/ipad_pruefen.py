@@ -54,7 +54,11 @@ MESSEN = r"""
   const ziele = document.querySelectorAll('button, a[href], select, input, textarea, [role="button"], summary');
   for (const el of ziele) {
     if (!sichtbar(el)) continue;
-    if (el.tagName === 'A' && el.closest('p, li, td') && getComputedStyle(el).display === 'inline') continue;
+    if (el.tagName === 'A' && getComputedStyle(el).display === 'inline') {
+      // Link im Fließtext (umgebender Text deutlich länger als der Link) zählt nicht als Tippfläche
+      const umgebung = (el.parentElement?.textContent || '').trim().length;
+      if (el.closest('p, li, td') || umgebung > (el.textContent || '').trim().length + 20) continue;
+    }
     if (el.type === 'file' && el.classList.contains('visually-hidden')) continue;
     let r = el.getBoundingClientRect();
     if (el.type === 'checkbox' || el.type === 'radio') {
@@ -111,6 +115,9 @@ MESSEN = r"""
 """
 
 
+VOLL = "--voll" in sys.argv
+
+
 def pruefe(browser, datei: Path, ansichten, bilder: Path | None):
     fehler = 0
     print(f"\n=== {datei.name}")
@@ -149,8 +156,8 @@ def pruefe(browser, datei: Path, ansichten, bilder: Path | None):
             fehler += sum(1 for a, _ in gesehen if a == "F")
             status = "ok" if not zeilen else f"{sum(1 for a,_ in gesehen if a=='F')} Fehler"
             print(f"- {an:9} {modus:15} {status}")
-            for z in zeilen[:25]: print(z)
-            if len(zeilen) > 25: print(f"  … {len(zeilen) - 25} weitere")
+            for z in (zeilen if VOLL else zeilen[:25]): print(z)
+            if len(zeilen) > 25 and not VOLL: print(f"  … {len(zeilen) - 25} weitere")
             if bilder:
                 bilder.mkdir(parents=True, exist_ok=True)
                 pg.screenshot(path=str(bilder / f"{datei.stem}_{an}_{modus}.png"), full_page=False)
@@ -163,6 +170,7 @@ def main():
     ap.add_argument("dateien", nargs="+", type=Path)
     ap.add_argument("--bilder", type=Path)
     ap.add_argument("--nur", choices=list(ANSICHTEN))
+    ap.add_argument("--voll", action="store_true", help="alle Meldungen statt der ersten 25")
     a = ap.parse_args()
     ansichten = [a.nur] if a.nur else list(ANSICHTEN)
     with sync_playwright() as p:

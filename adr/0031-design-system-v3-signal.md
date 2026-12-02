@@ -102,7 +102,7 @@ Automatik nach OS-Einstellung mit `data-theme="light"` als Notausgang. **Ausnahm
 
 ### Nachtrag 2026-12-02: Apple-Leitlinien ([ADR-0036](0036-apple-leitlinien-ipad-iphone.md))
 
-Weiße Schrift auf Orange erreicht auf `#FF5E14` nur 3 : 1 – gefüllte Orange-Knöpfe mit weißer Schrift nutzen `#C2470C`. Schrift und Tippflächen wie in ADR-0036.
+Weiße Schrift auf Orange und orange Schrift auf Weiß erreichen mit `#FF5E14` nur 3 : 1 – am Bildschirm (Übersicht, Lernspiele) ist Orange im hellen Modus deshalb `#C2470C`; der Beamer-Foliensatz behält `#FF5E14` für große Flächen und große Schrift. Schrift und Tippflächen wie in ADR-0036.
 
 ## Alternativen
 

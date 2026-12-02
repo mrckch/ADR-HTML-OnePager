@@ -203,8 +203,7 @@ function initAudioField(container) {
       localStorage.setItem(KEY, JSON.stringify(parsed));
     } catch (err) {
       console.error('Audio-Save fehlgeschlagen:', err);
-      if (typeof showToast === 'function') showToast('Speicher voll. Aufnahme nicht gespeichert.', 'error');
-      else alert('Speicher voll. Aufnahme nicht gespeichert.');
+      melde('Speicher voll: Aufnahme nicht gespeichert. Lösche eine ältere Aufnahme und nimm neu auf.');
     }
   }
 
@@ -253,8 +252,7 @@ function initAudioField(container) {
         NotFoundError:   'Kein Mikrofon gefunden.',
         NotReadableError:'Mikrofon wird gerade von einer anderen App benutzt.'
       }[err.name] || 'Audio-Aufnahme nicht möglich.';
-      if (typeof showToast === 'function') showToast(msg, 'error');
-      else alert(msg);
+      melde(msg);
       return;
     }
 
@@ -328,8 +326,21 @@ function initAudioField(container) {
     if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
   }
 
-  function deleteRecording() {
-    if (!confirm('Diese Audio-Aufnahme wirklich löschen?')) return;
+  // ADR-0036: Meldungen am Element bzw. als Toast, nie alert()
+  function melde(msg) {
+    if (typeof showToast === 'function') { showToast(msg, { kind: 'error' }); return; }
+    let s = container.querySelector('.audio-meldung');
+    if (!s) { s = document.createElement('p'); s.className = 'audio-meldung'; s.setAttribute('role', 'status');
+              container.appendChild(s); }
+    s.textContent = msg;
+  }
+  // ADR-0036: statt confirm() – erstes Tippen fragt am Knopf, zweites löscht
+  function deleteRecording(btn) {
+    if (btn && btn.dataset.sicher !== '1') {
+      btn.dataset.sicher = '1'; const alt = btn.textContent; btn.textContent = 'Löschen? Nochmal tippen';
+      setTimeout(() => { if (btn.isConnected) { btn.textContent = alt; delete btn.dataset.sicher; } }, 4000);
+      return;
+    }
     setStoredAudio('');
     if (typeof markDirty === 'function') markDirty();
     render();
@@ -343,7 +354,7 @@ function initAudioField(container) {
       case 'start':    startRecording(); break;
       case 'stop':     stopRecording(); break;
       case 'rerecord': startRecording(); break;
-      case 'delete':   deleteRecording(); break;
+      case 'delete':   deleteRecording(btn); break;
     }
   });
 

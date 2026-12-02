@@ -279,6 +279,18 @@ footer li{padding:3px 0;}
   .stat{background:#fff;}
   a{color:#000;text-decoration:none;}
 }
+
+/* ===== ADR-0036 — iPad zuerst (Apple HIG): Tippflächen 44, Orange als Textfarbe ≥ 4,5:1 ===== */
+@media not (prefers-color-scheme: dark){ :root{ --orange:#C2470C; } }
+:root[data-theme="light"]{ --orange:#C2470C; }
+html{ -webkit-text-size-adjust:100%; }
+button, .chip, .btn, .brand, .decide__a{ min-height:44px; touch-action:manipulation; }
+.decide__a, .brand{ display:inline-flex; align-items:center; }
+nav a, header a{ min-height:44px; display:inline-flex; align-items:center; }
+.card h3 a{ display:flex; align-items:center; min-height:44px; }
+.note b{ color:var(--ink); }
+input, select, textarea, .search{ font-size:max(1rem, 16px); }
+@media (hover: none){ .btn--primary:hover, .card:hover{ transform:none; } }
 </style>
 </head>
 <body>

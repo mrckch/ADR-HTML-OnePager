@@ -135,8 +135,7 @@ den Block „ADR-0036“ am Ende des `<style>`.
 - Vor jeder Veröffentlichung: `python3 tools/ipad_pruefen.py seite.html` – iPad hoch/quer, geteilte Ansicht
   (320 px), iPhone; hell, dunkel, Kontrast erhöhen. Meldet Skriptfehler, waagerechtes Scrollen, Tippflächen
   unter 44, Schrift unter 11 px, Grundschrift unter 16, Felder unter 16 px und Kontraste. Exit-Code 1 bei Fehlern.
-- Ausnahme: Der Beamer-Foliensatz ([ADR-0032](0032-praesentations-variante.md)) skaliert die Folie aufs Fenster; seine Schriftmeldungen auf dem iPhone sind erwartbar. `UEBERSICHT.html` ist eine Seite für Lehrkräfte und noch nicht nachgezogen.
-- Was nur am Gerät geht (Dynamic Type, Scribble, Pencil, Auto-Zoom), steht als Abschnitt „iPad-Test“ in
+- Ausnahme: Der Beamer-Foliensatz ([ADR-0032](0032-praesentations-variante.md)) skaliert die Folie aufs Fenster; seine Schriftmeldungen auf dem iPhone sind erwartbar. - Was nur am Gerät geht (Dynamic Type, Scribble, Pencil, Auto-Zoom), steht als Abschnitt „iPad-Test“ in
   [CHECKLIST.md](../CHECKLIST.md).
 
 ## Nicht umsetzbar im Web
@@ -165,8 +164,10 @@ mit „Kontrast erhöhen“, messbar statt nach Augenmaß.
 man rund zwei Zeilen weniger. Die Mindestmaße im Block der Nebenvorlagen stehen bewusst mit `!important`. Das
 Prüfskript misst mit Chromium, nicht Safari – es ersetzt den Test am Gerät nicht.
 
-**Offen:** `confirm()` in `fachwoerter-boilerplate.html`, `audio-aufnahme-snippet.html` und
-`lernportfolio-eintraege-snippet.html` wird beim nächsten Anfassen durch einen eigenen Dialog ersetzt.
+**Erledigt am 02.12.2026:** Statt `confirm()` fragen Fachwörter-Training (Markierungen löschen), Audio-Aufnahme
+und Lernportfolio (Eintrag löschen) jetzt **am Knopf selbst**: erstes Tippen zeigt „… Nochmal tippen“, das zweite
+führt aus, nach 4 s fällt der Knopf zurück. Meldungen der Audio-Aufnahme als Toast oder Hinweis am Element.
+`UEBERSICHT.html` misst sauber (Tippflächen, Suchfeld 16 px, Orange als Textfarbe `#C2470C` im hellen Modus).
 
 ## Verwandte ADRs
 

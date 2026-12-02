@@ -306,10 +306,11 @@ document.querySelector('.vokabel-shuffle').addEventListener('click',()=>{
   zudecken();markDirty();showToast('🔀 Neu gemischt, alle Karten zugedeckt');
 });
 document.getElementById('drucken').addEventListener('click',()=>window.print());
-document.querySelector('[data-action="reset"]').addEventListener('click',()=>{
-  if(confirm('Alle Markierungen der Karten löschen? Deine Test-Versuche bleiben erhalten.')){
-    zudecken();W.forEach(w=>setMarker(w.id,null));commit();showToast('Zurückgesetzt');
-  }
+function zweimalTippen(btn,frage,aktion){/* ADR-0036: statt confirm() – erstes Tippen fragt am Knopf, zweites führt aus */if(btn.dataset.sicher==='1'){clearTimeout(btn._t);btn.textContent=btn._alt;delete btn.dataset.sicher;aktion();return;}btn._alt=btn.textContent;btn.dataset.sicher='1';btn.textContent=frage;btn._t=setTimeout(()=>{btn.textContent=btn._alt;delete btn.dataset.sicher;},4000);}
+document.querySelector('[data-action="reset"]').addEventListener('click',e=>{
+  zweimalTippen(e.currentTarget,'Markierungen löschen? Nochmal tippen',()=>{
+    zudecken();W.forEach(w=>setMarker(w.id,null));commit();showToast('Markierungen gelöscht – deine Test-Versuche bleiben.');
+  });
 });
 function setRichtung(){const c=document.querySelector('input[name="richtung"]:checked');document.body.dataset.richtung=c?c.value:'wort';}
 document.querySelector('.lern-richtung').addEventListener('change',()=>{setRichtung();zudecken();markDirty();});
