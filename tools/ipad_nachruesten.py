@@ -71,12 +71,13 @@ def block_fuer(t: str) -> str:
 
 
 def ruesten(p: Path, probe: bool, erneuern: bool = False) -> str:
-    t = p.read_text(encoding="utf-8")
+    t = p.read_bytes().decode("utf-8")   # Zeilenenden unverändert lassen
     if KENNUNG in t:
         if not erneuern: return "schon nachgerüstet"
         t = re.sub(r"\n/\* ===== " + KENNUNG + r".*?/\* ===== /" + KENNUNG + r" ===== \*/\n", "", t, flags=re.S)
     if ist_foliensatz(t): return "Foliensatz – übersprungen"
     b = block_fuer(t)
+    if "\r\n" in t: b = b.replace("\r\n", "\n").replace("\n", "\r\n")
     low = t.lower()
     kopf_ende = low.find("</head>")
     erstes_skript = low.find("<script")
@@ -87,7 +88,7 @@ def ruesten(p: Path, probe: bool, erneuern: bool = False) -> str:
         t = t[:kopf_ende] + "<style>" + b + "</style>\n" + t[kopf_ende:]
     else:
         t = t[:i] + b + t[i:]
-    if not probe: p.write_text(t, encoding="utf-8")
+    if not probe: p.write_bytes(t.encode("utf-8"))
     return "nachgerüstet" + (" (Probe)" if probe else "")
 
 
