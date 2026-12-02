@@ -155,6 +155,12 @@ const speicher = { hs: {},
                try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   schreib(k, v) { if (AUF_HTMLSHARE) { this.hs[k] = v; try { if (window.HTMLShare) HTMLShare.save(this.hs); } catch (e) {} return; }
                   try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+if (AUF_HTMLSHARE && window.HTMLShare && !HTMLShare.readOnly) document.addEventListener('DOMContentLoaded', () => {
+  const h = document.createElement('p'); h.className = 'code-hinweis'; h.setAttribute('role', 'note');
+  h.style.cssText = 'font-size:.88rem;margin:.5rem 0;padding:.5rem .75rem;border-radius:8px;background:rgba(127,127,127,.12)';
+  h.textContent = '💾 Schreib dir den Code auf, den die Seite dir beim ersten Speichern zeigt. Sind deine Antworten mal weg, tipp unten rechts auf das Feld und gib den Code ein.';
+  const m = document.querySelector('main'); if (m) m.insertBefore(h, m.firstChild);
+});
 function speicherLaden(fertig) {   // holt den Stand von HTML-Share und ruft danach fertig() auf
   if (!(AUF_HTMLSHARE && window.HTMLShare && HTMLShare.load)) return;
   HTMLShare.load().then(s => { if (s && typeof s === 'object') { Object.assign(speicher.hs, s); if (fertig) fertig(); } }).catch(() => {});

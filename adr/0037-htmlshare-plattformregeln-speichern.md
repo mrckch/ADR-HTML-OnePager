@@ -40,6 +40,17 @@ Export verlassen.
    den Datenschutz-Bericht der Version lesen (`/pages/{id}/versions/{v}/privacy`) und Befunde beheben, bevor
    die Seite an die Klasse geht.
 
+6. **Hinweis für die Kinder.** Ist „Eingaben speichern“ an (`window.HTMLShare` da, nicht `readOnly`), setzen
+   Grundgerüst und Lernspiele oben einen Hinweis ein: „Schreib dir den Code auf, den die Seite dir beim ersten
+   Speichern zeigt. Sind deine Antworten mal weg, tipp unten rechts auf das Feld und gib den Code ein.“ Nicht im
+   Druck.
+
+**Am Gerät geprüft (02.12.2026, Test-Seite):** Beim ersten Eingeben zeigt HTML-Share unten rechts ein Fenster mit
+dem Code (Form `XXXX-XXXX`) und „Persönlichen Link kopieren“; danach bleibt dort das Feld „Gespeichert“. HTML-Share
+merkt sich den Code selbst im `localStorage` des Geräts (`hs:code:<freigabe>`), Safari löscht ihn nach 7 Tagen
+ohne Besuch. Dann zeigt die Seite leere Felder und „Noch nichts gespeichert“; Antippen → „Du hast schon einen
+Code?“ → Code eingeben → „Übernehmen“ holt den Stand zurück.
+
 ## Konsequenzen
 
 - Kinder, die die Seite neu laden, finden ihre Antworten nur wieder, wenn „Eingaben speichern“ an ist. Der

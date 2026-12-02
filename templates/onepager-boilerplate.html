@@ -254,6 +254,8 @@
                  margin-bottom: var(--space-2); }
     .box ul, .box ol { margin: 0; padding-left: 1.2em; }
     .lernziel { background: var(--bg-info); border-left-color: var(--blue); }
+    .code-hinweis { background: rgba(127,127,127,.12); border-left-color: var(--fg-muted); font-size: var(--fs-sm); color: var(--fg); }
+    @media print { .code-hinweis { display: none; } }
     .lernziel .box-title { color: var(--blue); }
     .merke    { background: #FFFBF0; border-left-color: var(--gold); }
     .merke    .box-title { color: var(--navy); }
@@ -1844,6 +1846,14 @@
       if (nameFeld) (nameFeld.closest('.meta-field') || nameFeld).remove();
       document.querySelectorAll('[data-action="import"],[data-action="export"],[data-action="export-html"]')
         .forEach(b => { b.hidden = true; b.style.display = 'none'; });
+      // Hinweis für die Kinder: Code aufschreiben (Safari vergisst das Gerät nach 7 Tagen ohne Besuch)
+      if (window.HTMLShare && !HTMLShare.readOnly) {
+        const h = document.createElement('div');
+        h.className = 'box code-hinweis'; h.setAttribute('role', 'note');
+        h.textContent = '💾 Schreib dir den Code auf, den die Seite dir beim ersten Speichern zeigt. Sind deine Antworten mal weg, tipp unten rechts auf das Feld und gib den Code ein.';
+        const ziel = document.querySelector('.lernziel') || document.querySelector('main section, main');
+        if (ziel) ziel.parentNode.insertBefore(h, ziel.classList && ziel.classList.contains('lernziel') ? ziel : ziel.firstChild);
+      }
       if (window.HTMLShare && HTMLShare.load) {
         HTMLShare.load().then(s => {
           if (!s || typeof s !== 'object') return;
