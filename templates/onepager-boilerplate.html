@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <!--
-  Boilerplate v2.1 für HTML-Onepager im Unterricht.
-  Setzt um: ADR-0001 bis 0007, ADR-0009 bis 0013, ADR-0015, ADR-0017, ADR-0018, ADR-0022
+  Boilerplate v2.2 für HTML-Onepager im Unterricht.
+  Setzt um: ADR-0001 bis 0007, ADR-0009 bis 0013, ADR-0015, ADR-0017, ADR-0018, ADR-0022,
+  ADR-0036 (Apple-Leitlinien: iPad zuerst, iPhone danach)
   (ADR-0008 ist durch ADR-0022 ersetzt.)
 
   Anpassen:
@@ -34,9 +35,9 @@
       --navy-bg:     #1a2340;
       --navy-soft:   #2a3a5a;
       --gold:        #E8A838;
-      --blue:        #4A90D9;
+      --blue:        #2A6CB8;   /* ADR-0036: dunkler, damit Text darauf 4,5:1 erreicht (vorher #4A90D9) */
       --green:       #1a6b45;
-      --red:         #C0645A;
+      --red:         #A8473D;   /* ADR-0036: dunkler für 4,5:1 (vorher #C0645A) */
 
       --bg:          #F5F2EB;
       --bg-page:     #FFFFFF;
@@ -59,8 +60,17 @@
       --font-mono:   ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
                      "Liberation Mono", monospace;
 
-      --fs-base: 15px; --fs-sm: 13px; --fs-xs: 11px; --fs-lg: 17px;
-      --fs-h3: 18px;   --fs-h2: 22px; --fs-h1: clamp(24px, 4vw, 32px);
+      /* ADR-0036: Skala nach den iOS-Textstilen, relativ zur Grundschrift (1rem = 17 px
+         am iPad in Standardgröße, folgt der dort eingestellten Textgröße). Druck: eigene pt-Werte. */
+      --fs-base: 1rem;      /* Body 17 */
+      --fs-sm:   .882rem;   /* Subhead 15 */
+      --fs-xs:   .765rem;   /* Footnote 13 — kleinste Stufe, nichts darunter */
+      --fs-lg:   1.176rem;  /* Title 3 20 */
+      --fs-h3:   1.176rem;  /* Title 3 20 */
+      --fs-h2:   1.294rem;  /* Title 2 22 */
+      --fs-h1:   clamp(1.647rem, 1.2rem + 2vw, 2rem); /* Title 1 28 bis Large Title 34 */
+      --fs-input: max(1rem, 16px); /* unter 16 px zoomt Safari auf dem iPhone ins Feld */
+      --tap: 44px;          /* Mindest-Tippfläche 44 × 44 */
       --lh-body: 1.65; --lh-heading: 1.25;
 
       --space-1: 4px;  --space-2: 8px;  --space-3: 12px;
@@ -75,20 +85,34 @@
 
     @media (prefers-color-scheme: dark) {
       :root {
-        --navy: #6c84c4; --navy-bg: #0d1018; --navy-soft: #aab8d8; --gold: #E8A838;
+        --navy: #8fa3d9; --navy-bg: #0d1018; --navy-soft: #aab8d8; --gold: #E8A838;
         --blue: #6FB0E8; --green: #5DBA85;     --red:  #E29083;
         --bg: #15171a; --bg-page: #1d2024; --bg-elevated: #25282c;
         --bg-info: #1d2840; --bg-answer: #2c2820;
-        --fg: #e8eaed; --fg-muted: #a8aeb6; --fg-soft: #7a8090;
-        --border: #3a3a3a; --border-soft: #2a2a2a;
+        --fg: #e8eaed; --fg-muted: #b4bac2; --fg-soft: #9aa1b0;
+        --border: #4a4a4a; --border-soft: #2e2e2e;
       }
+    }
+    /* ADR-0036: „Kontrast erhöhen“ am iPad → kräftigere Fassung beider Modi */
+    @media (prefers-contrast: more) {
+      :root { --fg-muted: #33373c; --fg-soft: #c4cde0; --navy-soft: #1a2340;
+              --border: #8a8070; --blue: #1f5fae; --green: #0f5033; --red: #9a3a30; }
+    }
+    @media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+      :root { --fg: #ffffff; --fg-muted: #d6dae0; --fg-soft: #c4cbd8; --navy: #b4c3ec;
+              --navy-soft: #d0d9ef; --border: #8a8a8a; --blue: #9ccbf2; --green: #8bd6ab;
+              --red: #f0b0a6; }
     }
 
     /* ===================================================================
        Reset / Base
        =================================================================== */
     *, *::before, *::after { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; }
+    html { -webkit-text-size-adjust: 100%; font-size: 106.25%; /* 17 px */ }
+    /* ADR-0036: Dynamic Type — nur iPad/iPhone (macOS-Safari liefert hier 13 px) */
+    @supports (-webkit-touch-callout: none) {
+      html { font: -apple-system-body; }
+    }
     body {
       margin: 0;
       padding-top:    env(safe-area-inset-top, 0);
@@ -116,6 +140,11 @@
     a { color: var(--blue); }
 
     *:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: var(--radius-sm); }
+    /* ADR-0036: Tippen gibt sofort Rückmeldung; Hover-Effekte nur mit Maus/Trackpad */
+    button, .btn, [role="button"], .quiz-option, .check { -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation; }
+    button:active, .btn:active { filter: brightness(.9); transform: scale(.98); }
+    @media (hover: none) { button:hover, .btn:hover { transform: none !important; } }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
@@ -164,16 +193,16 @@
     .topbar nav { display: flex; gap: var(--space-2); flex-shrink: 0; }
     .tb-btn {
       display: inline-flex; align-items: center; gap: var(--space-2);
-      min-height: 40px; min-width: 44px; padding: 0 var(--space-4);
+      min-height: var(--tap); min-width: var(--tap); padding: 0 var(--space-4);
       border-radius: var(--radius-md); border: 1px solid transparent;
       background: rgba(255,255,255,.08); color: #fff;
       font: inherit; font-size: var(--fs-sm); font-weight: 600;
       cursor: pointer; transition: background .18s, transform .18s;
     }
-    .tb-btn:hover { background: rgba(255,255,255,.16); transform: translateY(-1px); }
+    @media (hover: hover) { .tb-btn:hover { background: rgba(255,255,255,.16); transform: translateY(-1px); } }
     .tb-btn--reset { background: transparent; color: var(--fg-soft);
                      border-color: rgba(255,255,255,.15); font-weight: 500; }
-    .tb-btn--reset:hover { color: var(--gold); border-color: var(--gold); transform: none; }
+    @media (hover: hover) { .tb-btn--reset:hover { color: var(--gold); border-color: var(--gold); transform: none; } }
     @media (max-width: 600px) { .tb-btn .label { display: none; } }
 
     /* ===================================================================
@@ -202,8 +231,8 @@
                         text-transform: uppercase; white-space: nowrap; }
     .meta-field input { background: transparent; border: 0;
                         border-bottom: 1px solid rgba(255,255,255,.25);
-                        color: #fff; font: inherit; font-size: var(--fs-base);
-                        padding: 2px var(--space-2); min-width: 0; min-height: 32px;
+                        color: #fff; font: inherit; font-size: var(--fs-input);
+                        padding: 2px var(--space-2); min-width: 0; min-height: var(--tap);
                         outline: none; }
     .meta-field input:focus { border-bottom-color: var(--gold); }
 
@@ -251,7 +280,7 @@
                        padding: var(--space-3) var(--space-5);
                        background: var(--bg-elevated);
                        border-bottom: 1px solid var(--border); flex-wrap: wrap; }
-    .aufgabe__nr { background: var(--gold); color: var(--navy);
+    .aufgabe__nr { background: var(--gold); color: #1a2340; /* fest: dunkel auf Gold, auch im Dunkelmodus */
                    font-weight: 800; font-size: var(--fs-sm); letter-spacing: 0.04em;
                    padding: 2px var(--space-3); border-radius: 999px; white-space: nowrap; }
     .aufgabe__titel { margin: 0; font-family: var(--font-serif);
@@ -270,7 +299,7 @@
        =================================================================== */
     label { display: block; font-weight: 600; margin-bottom: var(--space-1); color: var(--navy-soft); }
     input[type="text"], input[type="number"], textarea {
-      width: 100%; font: inherit; color: var(--fg);
+      width: 100%; font: inherit; font-size: var(--fs-input); color: var(--fg);
       background: var(--bg-answer);
       border: 1px solid var(--border); border-left: 3px solid var(--gold);
       border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
@@ -279,13 +308,16 @@
     input[type="text"]:focus, input[type="number"]:focus, textarea:focus {
       border-color: var(--blue); border-left-color: var(--blue);
     }
-    textarea { min-height: 96px; resize: vertical; line-height: 1.6; }
+    textarea { min-height: 6.5em; resize: vertical; line-height: 1.6; } /* Platz für Scribble */
+    ::placeholder { color: var(--fg-muted); opacity: .8; }
     .field { margin-bottom: var(--space-3); }
     .hint  { font-size: var(--fs-sm); color: var(--fg-muted); margin-top: var(--space-1); }
-    .check { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-2) 0; }
-    .check input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--green);
-                                    margin-top: 2px; flex-shrink: 0; }
-    .check label { font-weight: 400; margin: 0; color: var(--fg); }
+    .check { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 0;
+             min-height: var(--tap); position: relative; }
+    .check input[type="checkbox"] { width: 24px; height: 24px; accent-color: var(--green);
+                                    margin: 0; flex-shrink: 0; }
+    .check label { font-weight: 400; margin: 0; color: var(--fg); flex: 1; cursor: pointer;
+                   min-height: var(--tap); display: flex; align-items: center; }
 
     /* ===================================================================
        ADR-0011 — Selbst-Korrektur-Feedback
@@ -309,19 +341,19 @@
        ADR-0010 — Lösungs-Hürde (Tipp + Lösung)
        =================================================================== */
     .reveal-actions {
-      display: flex; gap: var(--space-2); margin-top: var(--space-3); flex-wrap: wrap;
+      display: flex; gap: var(--space-3); margin-top: var(--space-3); flex-wrap: wrap;
     }
     .reveal-btn {
       display: inline-flex; align-items: center; gap: var(--space-2);
-      min-height: 36px; padding: 0 var(--space-3);
+      min-height: var(--tap); padding: 0 var(--space-4);
       border: 1px solid var(--border);
       background: var(--bg-page); color: var(--navy-soft);
       border-radius: var(--radius-md); font: inherit; font-size: var(--fs-sm);
       cursor: pointer;
     }
-    .reveal-btn:hover { background: var(--bg-elevated); }
+    @media (hover: hover) { .reveal-btn:hover { background: var(--bg-elevated); } }
     .reveal-btn--solution { color: var(--red); border-color: var(--red); }
-    .reveal-btn--solution:hover { background: rgba(192,100,90,.06); }
+    @media (hover: hover) { .reveal-btn--solution:hover { background: rgba(192,100,90,.06); } }
 
     .hint-content, .solution-content {
       margin-top: var(--space-3);
@@ -348,14 +380,17 @@
     }
     .quiz-frage > p:first-child { font-weight: 600; color: var(--navy); margin-bottom: var(--space-2); }
     .quiz-option {
-      display: flex; align-items: center; gap: var(--space-2);
-      padding: var(--space-2);
-      border-radius: var(--radius-sm); cursor: pointer; min-height: 40px;
+      display: flex; align-items: center; gap: var(--space-3);
+      padding: 0 var(--space-2); margin: var(--space-1) 0;
+      border-radius: var(--radius-sm); cursor: pointer; min-height: var(--tap);
     }
-    .quiz-option:hover { background: var(--bg-info); }
-    .quiz-option input[type="radio"] { width: 20px; height: 20px;
+    @media (hover: hover) { .quiz-option:hover { background: var(--bg-info); } }
+    .quiz-option:has(input:checked) { background: var(--bg-info); }
+    .quiz-option input[type="radio"] { width: 24px; height: 24px; margin: 0;
                                        accent-color: var(--blue); flex-shrink: 0; }
-    .quiz-option label { margin: 0; font-weight: 400; flex: 1; cursor: pointer; color: var(--fg); }
+    /* Die ganze Zeile ist die Tippfläche (Label füllt sie aus) */
+    .quiz-option label { margin: 0; font-weight: 400; flex: 1; cursor: pointer; color: var(--fg);
+                         min-height: var(--tap); display: flex; align-items: center; }
     .quiz-frage.quiz-wrong { border-color: var(--red); }
     .quiz-frage.quiz-correct { border-color: var(--green); background: #F0F8F2; }
     @media (prefers-color-scheme: dark) {
@@ -396,11 +431,13 @@
     .modal__panel {
       background: var(--bg-page); color: var(--fg);
       border-radius: var(--radius-lg); border-top: 4px solid var(--gold);
-      max-width: 480px; width: 100%;
+      max-width: 480px; width: 100%; max-height: calc(100dvh - 2 * var(--space-4)); overflow: auto;
       padding: var(--space-6); box-shadow: var(--shadow-lg);
     }
     .modal__panel h2 { margin-top: 0; border: 0; padding: 0; }
-    .modal__actions { display: flex; gap: var(--space-2); justify-content: flex-end;
+    /* ADR-0036: Ebene über der Seite ist im Dunkeln heller (elevated) */
+    @media (prefers-color-scheme: dark) { .modal__panel { background: var(--bg-elevated); } }
+    .modal__actions { display: flex; gap: var(--space-3); justify-content: flex-end;
                       margin-top: var(--space-6); flex-wrap: wrap; }
     .btn { min-height: 44px; padding: 0 var(--space-5);
            border-radius: var(--radius-md); border: 1px solid var(--border);
@@ -413,7 +450,8 @@
        ADR-0017 — Toast
        =================================================================== */
     #toast {
-      position: fixed; bottom: var(--space-6); right: var(--space-6);
+      position: fixed; bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+      right: calc(var(--space-6) + env(safe-area-inset-right, 0px));
       background: var(--navy-bg); color: #fff;
       padding: var(--space-3) var(--space-5);
       border-radius: var(--radius-md);
@@ -442,8 +480,8 @@
       border-radius: var(--radius-md) var(--radius-md) 0 0;
       align-items: center;
     }
-    .canvas-tool, .canvas-clear, .canvas-size, .canvas-color {
-      min-height: 36px; padding: var(--space-1) var(--space-3);
+    .canvas-tool, .canvas-clear, .canvas-size, .canvas-color, .canvas-undo, .canvas-redo {
+      min-height: var(--tap); min-width: var(--tap); padding: var(--space-1) var(--space-3);
       border: 1px solid var(--border);
       background: var(--bg-page); color: var(--fg);
       border-radius: var(--radius-sm);
@@ -453,14 +491,13 @@
     .canvas-size[aria-pressed="true"] {
       background: var(--navy-bg); color: #fff; border-color: var(--navy-bg);
     }
+    /* Farbpunkt sichtbar 28 px, Tippfläche 44 px (Innenabstand, Hintergrund nur im Inhalt) */
     .canvas-color {
-      width: 28px; height: 28px; padding: 0;
-      border-radius: 50%; border: 2px solid transparent;
+      width: var(--tap); height: var(--tap); padding: 6px;
+      border-radius: 50%; border: 2px solid transparent; background-clip: content-box !important;
     }
-    .canvas-color[aria-pressed="true"] {
-      border-color: var(--gold);
-      transform: scale(1.1);
-    }
+    .canvas-color[aria-pressed="true"] { border-color: var(--gold); }
+    .canvas-undo:disabled, .canvas-redo:disabled { opacity: .4; cursor: default; }
     .canvas-colors, .canvas-sizes { display: flex; gap: var(--space-1); align-items: center; }
     .canvas-clear { color: var(--red); border-color: var(--red); margin-left: auto; }
 
@@ -707,7 +744,7 @@
     body.a4-preview .page-break-hint::after {
       content: '↓ neue A4-Seite ↓';
       background: #888; color: #fff;
-      font-size: 10px;
+      font-size: var(--fs-xs);
       padding: 2px 8px;
     }
 
@@ -798,9 +835,9 @@
 
             <div class="field">
               <label for="a-1-1-v">Volumen V (in cm³)</label>
-              <input type="number" id="a-1-1-v" data-state="a-1-1-v"
+              <input type="text" id="a-1-1-v" data-state="a-1-1-v"
                      data-expected="60" data-tolerance="0.01"
-                     inputmode="decimal" step="0.01">
+                     inputmode="decimal" enterkeyhint="next" placeholder="z. B. 12,5">
               <span class="feedback" data-feedback-for="a-1-1-v"></span>
             </div>
 
@@ -830,7 +867,7 @@
               <label for="a-1-2-def">Deine Erklärung</label>
               <textarea id="a-1-2-def" data-state="a-1-2-def"
                         data-expected-keywords-all="parallel,Grundfläche"
-                        rows="3"></textarea>
+                        rows="3" autocapitalize="sentences"></textarea>
               <span class="feedback" data-feedback-for="a-1-2-def"></span>
             </div>
             <div class="reveal-actions">
@@ -913,6 +950,19 @@
       <div class="modal__actions">
         <button type="button" class="btn btn--primary" data-reveal="cancel" autofocus>Erst probieren</button>
         <button type="button" class="btn btn--danger"  data-reveal="confirm">Trotzdem anzeigen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rückfrage-Dialog (ADR-0036), Text kommt aus askConfirm() -->
+  <div id="ask-dialog" class="modal" role="alertdialog" aria-modal="true"
+       aria-labelledby="ask-title" aria-describedby="ask-desc" hidden>
+    <div class="modal__panel">
+      <h2 id="ask-title"></h2>
+      <p id="ask-desc"></p>
+      <div class="modal__actions">
+        <button type="button" class="btn" data-ask="cancel">Abbrechen</button>
+        <button type="button" class="btn btn--primary" data-ask="ok">Weiter</button>
       </div>
     </div>
   </div>
@@ -1058,7 +1108,7 @@
         const tol = tolRaw.endsWith('rel')
           ? Math.abs(exp) * parseFloat(tolRaw)
           : parseFloat(tolRaw);
-        const userNum = Number(val);
+        const userNum = Number(String(val).trim().replace(/\s/g, '').replace(',', '.'));
         ok = !Number.isNaN(userNum) && Math.abs(userNum - exp) <= tol;
       } else if (el.dataset.expectedKeywordsAll) {
         const kws = el.dataset.expectedKeywordsAll.split(',').map(normalize);
@@ -1078,8 +1128,8 @@
         const count = (failCount.get(el.id) ?? 0) + 1;
         failCount.set(el.id, count);
         fb.innerHTML = count >= 2
-          ? 'Noch nicht — schau nochmal. <button type="button" class="feedback-link" data-feedback-hint-for="' + el.id + '">Tipp ansehen?</button>'
-          : 'Noch nicht — schau nochmal.';
+          ? '✗ Noch nicht — schau nochmal. <button type="button" class="feedback-link" data-feedback-hint-for="' + el.id + '">Tipp ansehen?</button>'
+          : '✗ Noch nicht — schau nochmal.';
         fb.className = 'feedback is-nope';
       }
     }
@@ -1303,8 +1353,8 @@
           const fb = q.querySelector('.quiz-feedback');
           if (fb) {
             fb.hidden = false;
-            fb.textContent = correct ? 'Richtig!'
-              : (chosen ? 'Noch nicht — versuche es nochmal.' : 'Bitte eine Antwort wählen.');
+            fb.textContent = correct ? '✓ Richtig!'
+              : (chosen ? '✗ Noch nicht — versuche es nochmal.' : 'Wähle eine Antwort.');
           }
           if (correct) punkte++;
         });
@@ -1323,17 +1373,48 @@
       const ctx = cv.getContext('2d');
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      const state = { tool: 'pen', color: '#1a2340', size: 4, drawing: false };
+      const state = { tool: 'pen', color: '#1a2340', size: 4, drawing: false,
+                      penSeen: false, undo: [], redo: [] };
       canvasStates.set(cv, state);
 
       const wrap = cv.closest('.canvas-wrap');
       const tools = wrap?.querySelector('.canvas-tools');
+      // ADR-0036: Rückgängig/Wiederholen als Knöpfe — die Drei-Finger-Geste erreicht das Canvas nicht
+      let undoBtn = tools?.querySelector('.canvas-undo'), redoBtn = tools?.querySelector('.canvas-redo');
+      if (tools && !undoBtn) {
+        undoBtn = Object.assign(document.createElement('button'),
+          { type: 'button', className: 'canvas-undo', textContent: '↶', title: 'Rückgängig' });
+        redoBtn = Object.assign(document.createElement('button'),
+          { type: 'button', className: 'canvas-redo', textContent: '↷', title: 'Wiederholen' });
+        undoBtn.setAttribute('aria-label', 'Rückgängig');
+        redoBtn.setAttribute('aria-label', 'Wiederholen');
+        tools.prepend(undoBtn, redoBtn);
+      }
+      const UNDO_MAX = 50;
+      function snapshot() { return ctx.getImageData(0, 0, cv.width, cv.height); }
+      function pushUndo() {
+        state.undo.push(snapshot()); if (state.undo.length > UNDO_MAX) state.undo.shift();
+        state.redo = []; syncUndo();
+      }
+      function syncUndo() {
+        if (undoBtn) undoBtn.disabled = !state.undo.length;
+        if (redoBtn) redoBtn.disabled = !state.redo.length;
+      }
+      function step(from, to) {
+        if (!from.length) return;
+        to.push(snapshot()); ctx.putImageData(from.pop(), 0, 0);
+        syncUndo(); markDirty();
+      }
+      cv._pushUndo = pushUndo;
+      syncUndo();
       if (tools) {
         tools.addEventListener('click', e => {
           const tBtn = e.target.closest('[data-tool]');
           const cBtn = e.target.closest('[data-color]');
           const sBtn = e.target.closest('[data-size]');
           const clr  = e.target.closest('.canvas-clear');
+          if (e.target.closest('.canvas-undo')) { step(state.undo, state.redo); return; }
+          if (e.target.closest('.canvas-redo')) { step(state.redo, state.undo); return; }
           if (tBtn) {
             state.tool = tBtn.dataset.tool;
             tools.querySelectorAll('[data-tool]').forEach(b =>
@@ -1347,10 +1428,11 @@
             tools.querySelectorAll('[data-size]').forEach(b =>
               b.setAttribute('aria-pressed', b === sBtn));
           } else if (clr) {
-            if (confirm('Diese Zeichnung wirklich löschen?')) {
-              clearCanvas(cv);
-              markDirty();
-            }
+            // Kein Rückfrage-Dialog: Löschen lässt sich mit ↶ zurückholen
+            pushUndo();
+            clearCanvas(cv);
+            markDirty();
+            showToast('Zeichnung gelöscht — ↶ holt sie zurück.');
           }
         });
       }
@@ -1360,34 +1442,53 @@
         return [(e.clientX - r.left) * (cv.width / r.width),
                 (e.clientY - r.top)  * (cv.height / r.height)];
       }
-      cv.addEventListener('pointerdown', e => {
-        e.preventDefault();
-        cv.setPointerCapture(e.pointerId);
-        state.drawing = true;
-        const [x, y] = getPos(e);
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-      });
-      cv.addEventListener('pointermove', e => {
-        if (!state.drawing) return;
-        e.preventDefault();
-        const [x, y] = getPos(e);
-        // Apple-Pencil-Druck: pressure 0-1
-        const press = (e.pointerType === 'pen' && e.pressure > 0) ? (0.5 + e.pressure) : 1;
-        ctx.lineWidth = state.size * press;
+      function styleFor(e) {
+        // Apple-Pencil-Druck (0–1) nur, wenn der Stift ihn wirklich meldet
+        // (Pencil USB-C meldet keinen Druck → feste Breite)
+        const press = (e.pointerType === 'pen' && e.pressure > 0 && e.pressure !== 0.5)
+          ? (0.5 + e.pressure) : 1;
         if (state.tool === 'eraser') {
           ctx.globalCompositeOperation = 'destination-out';
           ctx.strokeStyle = 'rgba(0,0,0,1)';
           ctx.lineWidth = state.size * 4;
         } else {
           ctx.globalCompositeOperation = 'source-over';
-          ctx.strokeStyle = state.color;
+          ctx.strokeStyle = state.color;   // feste Farbe, auch im Dunkelmodus (Export!)
+          ctx.lineWidth = state.size * press;
         }
-        ctx.lineTo(x, y);
+      }
+      cv.addEventListener('pointerdown', e => {
+        // ADR-0036 Handballen: Sobald ein Stift benutzt wurde, malt der Finger nicht mehr
+        if (e.pointerType === 'pen') state.penSeen = true;
+        if (e.pointerType === 'touch' && state.penSeen) return;
+        if (state.drawing) return;           // zweiter Finger/Stift: ignorieren
+        e.preventDefault();
+        try { cv.setPointerCapture(e.pointerId); } catch (_) { /* z. B. synthetische Events */ }
+        state.drawing = true; state.pointerId = e.pointerId;
+        pushUndo();
+        const [x, y] = getPos(e);
+        styleFor(e);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + 0.01, y);             // Punkt sofort beim Aufsetzen sichtbar
         ctx.stroke();
       });
+      cv.addEventListener('pointermove', e => {
+        if (!state.drawing || e.pointerId !== state.pointerId) return;
+        e.preventDefault();
+        // Zwischenpunkte des Pencils (bis 240 Hz) mitnehmen → glatte Linien
+        const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+        for (const ev of (evs.length ? evs : [e])) {
+          const [x, y] = getPos(ev);
+          styleFor(ev);
+          ctx.lineTo(x, y);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+        }
+      });
       function endStroke(e) {
-        if (!state.drawing) return;
+        if (!state.drawing || (e && e.pointerId !== state.pointerId)) return;
         state.drawing = false;
         markDirty();
       }
@@ -1524,7 +1625,10 @@
           showToast(`Datei gehört zu „${parsed.onepager}", nicht zu diesem Onepager.`, { kind: 'error' }); return;
         }
         const hasData = Object.values(readUI()).some(v => v !== '' && v !== false);
-        if (hasData && !confirm('Aktuelle Eingaben werden überschrieben. Fortfahren?')) return;
+        if (hasData && !(await askConfirm({
+              title: 'Antworten aus der Datei laden?',
+              text: 'Deine aktuellen Eingaben auf dieser Seite werden dabei ersetzt.',
+              ok: 'Laden', danger: true }))) return;
         const d = parsed.data || {};
         writeUI(d);
         applyRevealedState(d._revealed || {});
@@ -1536,6 +1640,65 @@
         showToast('Datei konnte nicht gelesen werden.', { kind: 'error' });
       }
     });
+
+    // --- Rückfrage-Dialog (ADR-0036: kein confirm()/alert(), Knöpfe mit Verben) ---
+    function askConfirm({ title, text = '', ok = 'Weiter', cancel = 'Abbrechen', danger = false }) {
+      return new Promise(resolve => {
+        const box = document.getElementById('ask-dialog');
+        const prev = document.activeElement;
+        box.querySelector('#ask-title').textContent = title;
+        box.querySelector('#ask-desc').textContent = text;
+        const bOk = box.querySelector('[data-ask="ok"]'), bNo = box.querySelector('[data-ask="cancel"]');
+        bOk.textContent = ok; bNo.textContent = cancel;
+        bOk.className = 'btn ' + (danger ? 'btn--danger' : 'btn--primary');
+        box.hidden = false; bNo.focus();
+        function done(v) {
+          box.hidden = true; box.removeEventListener('click', onClick);
+          document.removeEventListener('keydown', onKey);
+          if (prev) prev.focus(); resolve(v);
+        }
+        function onClick(e) {
+          if (e.target === box) return done(false);
+          const a = e.target.closest('[data-ask]')?.dataset.ask;
+          if (a) done(a === 'ok');
+        }
+        function onKey(e) {
+          if (e.key === 'Escape') { e.preventDefault(); done(false); }
+          if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === bOk ? bNo : bOk).focus(); }
+        }
+        box.addEventListener('click', onClick);
+        document.addEventListener('keydown', onKey);
+      });
+    }
+
+    // --- Eingabefelder für iPad/iPhone (ADR-0036) -------------------------
+    // Feste Lösungswörter und Zahlen: keine Autokorrektur, keine Großschreibung,
+    // Zahlenfelder mit Komma-Tastatur; Eingabetaste heißt „Weiter“.
+    document.querySelectorAll('input[type="text"], input:not([type]), textarea').forEach(el => {
+      const fest = el.dataset.expected !== undefined || el.dataset.expectedKeywords
+                || el.dataset.expectedKeywordsAll || el.hasAttribute('data-fachwort');
+      if (fest) {
+        if (!el.hasAttribute('autocorrect'))    el.setAttribute('autocorrect', 'off');
+        if (!el.hasAttribute('autocapitalize') && el.tagName !== 'TEXTAREA') el.setAttribute('autocapitalize', 'off');
+        if (!el.hasAttribute('spellcheck'))     el.setAttribute('spellcheck', 'false');
+      }
+      if (el.dataset.expected !== undefined && !el.hasAttribute('inputmode')
+          && !Number.isNaN(Number(el.dataset.expected))) el.setAttribute('inputmode', 'decimal');
+      if (el.tagName === 'INPUT' && !el.hasAttribute('enterkeyhint')) el.setAttribute('enterkeyhint', 'next');
+      if (!el.hasAttribute('autocomplete')) el.setAttribute('autocomplete', 'off');
+    });
+    // Eingabetaste im einzeiligen Feld: zum nächsten Feld statt Formular absenden
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' || e.target.tagName !== 'INPUT' || e.isComposing) return;
+      if (!/^(text|search|tel|url|email)?$/.test(e.target.type)) return;
+      const felder = [...document.querySelectorAll('input[type="text"], input:not([type]), textarea')]
+        .filter(f => !f.disabled && f.offsetParent !== null);
+      const i = felder.indexOf(e.target);
+      e.preventDefault();
+      if (i > -1 && felder[i + 1]) felder[i + 1].focus({ preventScroll: false }); else e.target.blur();
+    });
+    // iOS zeigt :active nur mit einem touchstart-Listener zuverlässig
+    document.addEventListener('touchstart', () => {}, { passive: true });
 
     // --- Reset-Dialog (ADR-0004) ----------------------------------------
     const dialog = document.getElementById('reset-dialog');
@@ -1647,9 +1810,11 @@
       setA4Preview(true);
     }
 
-    window.addEventListener('beforeunload', () => {
-      if (saveDot.classList.contains('dirty')) commitSave();
-    });
+    // ADR-0036: Auf iPad/iPhone feuert beforeunload oft nicht — beim Wegwechseln sichern
+    const sichern = () => { if (saveDot.classList.contains('dirty')) commitSave(); };
+    window.addEventListener('beforeunload', sichern);
+    window.addEventListener('pagehide', sichern);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) sichern(); });
   </script>
 
 </body>

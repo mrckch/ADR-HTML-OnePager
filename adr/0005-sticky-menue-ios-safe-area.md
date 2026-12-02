@@ -66,6 +66,10 @@ Das Menü wird im Ausdruck nicht gedruckt ([ADR-0007](0007-druck-pdf-optimierung
 
 **5. Optional bei langen Onepagern:** Sticky-Menü beim Hochscrollen einblenden, beim Runterscrollen ausblenden (hide-on-scroll-down). Nur einbauen, wenn nötig — Default ist immer sichtbar.
 
+### Nachtrag 2026-12-02: Apple-Leitlinien ([ADR-0036](0036-apple-leitlinien-ipad-iphone.md))
+
+Menü-Knöpfe jetzt **44 px hoch** (vorher 40). Unten angeheftete Elemente (Toast) halten zusätzlich `env(safe-area-inset-bottom)` frei.
+
 ## Alternativen
 
 - **`position: fixed`:** Verworfen — iOS hat hier in der Vergangenheit Probleme gemacht, insbesondere bei eingeblendeter Tastatur.

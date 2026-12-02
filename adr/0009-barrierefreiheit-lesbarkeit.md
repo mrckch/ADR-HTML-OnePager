@@ -79,6 +79,10 @@ Niemals `outline: none` ohne Ersatz.
 - Fachbegriffe erklären
 - Aktive Formulierungen bevorzugen
 
+### Nachtrag 2026-12-02: Apple-Leitlinien ([ADR-0036](0036-apple-leitlinien-ipad-iphone.md))
+
+Kontraste gelten **in hell und dunkel**, im Dunkelmodus 7 : 1 anstreben; `@media (prefers-contrast: more)` liefert für „Kontrast erhöhen“ eine kräftigere Fassung. Richtig/falsch nie nur über Farbe (✓/✗ und Wort). Kein `alert()`/`confirm()` – eigener Dialog mit Verb-Knöpfen (`askConfirm`). Gemessen wird mit `tools/ipad_pruefen.py` statt nach Augenmaß.
+
 ## Alternativen
 
 - **Eigene LRS-Schrift einbinden (z. B. OpenDyslexic):** Verworfen — externe Schrift widerspricht [ADR-0001](0001-single-file-html-architektur.md). Studienlage ist außerdem uneindeutig. Schüler:innen können bei Bedarf systemweit eine Lese-Schrift einstellen.

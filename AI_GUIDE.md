@@ -143,6 +143,7 @@ Bevor du das Ergebnis abgibst, lies `CHECKLIST.md` und prüfe Punkte automatisch
 
 - Profil-Konformität (Abschnitt 0)
 - Standard-Quality-Gates (Abschnitte 1–8)
+- **iPad/iPhone messen** ([ADR-0036](adr/0036-apple-leitlinien-ipad-iphone.md)): `python3 tools/ipad_pruefen.py <seite>.html` muss „Alles ok.“ melden; Fehler beheben, nicht wegdiskutieren. Die Punkte aus Abschnitt 7a, die nur am Gerät gehen, der Lehrkraft als kurze Liste nennen.
 
 Wenn ein Punkt nicht eindeutig erfüllt ist, flagge ihn explizit der Lehrkraft.
 
@@ -157,6 +158,7 @@ Wenn ein Punkt nicht eindeutig erfüllt ist, flagge ihn explizit der Lehrkraft.
 - Profile sind **empfehlend**, nicht zwingend (siehe [ADR-0024](adr/0024-schichten-modell-profile.md)). Wenn ein Abweichen sinnvoll erscheint: das **explizit ansprechen**, nicht heimlich abweichen
 - ADR-Verweise im generierten Code als Kommentare beibehalten (z. B. `<!-- ADR-0018: Aufgaben-Karte -->`) — das hilft beim späteren Lesen
 - Eindeutiger `ONEPAGER_SLUG` für jeden neuen Onepager (z. B. `bruchrechnen-kl6-01`)
+- **iPad zuerst** ([ADR-0036](adr/0036-apple-leitlinien-ipad-iphone.md)): Größen in `rem`, Tippflächen ≥ 44 px, Antworten in echten Feldern (Scribble), Zahlen als `type="text" inputmode="decimal"`, feste Lösungswörter ohne Autokorrektur, „tippe“ statt „klicke“, eigene Dialoge statt `confirm()`
 
 ### Was du nicht tun solltest
 
@@ -164,6 +166,7 @@ Wenn ein Punkt nicht eindeutig erfüllt ist, flagge ihn explizit der Lehrkraft.
 - **Nicht** Core-ADRs durch Profile außer Kraft setzen — Profile dürfen nur neu gewichten
 - **Nicht** Lösungen im Klartext im DOM ablegen, wenn das gewählte Profil Anti-Spoiler vorsieht (Lösungszettel-Profil)
 - **Nicht** externe CDN-Links einfügen (ADR-0001)
+- **Nicht** `alert()`, `confirm()`, `prompt()`, `type="number"`, feste `px`-Schriftgrößen oder Hover-only-Bedienung verwenden (ADR-0036)
 - **Nicht** auf eigene Faust neue Patterns erfinden — wenn etwas fehlt: das **als ADR/Profil-Vorschlag** an die Lehrkraft melden
 
 ---

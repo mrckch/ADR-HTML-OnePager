@@ -17,8 +17,8 @@
 <meta name="htmlshare-auto" content="off">
 <title>Fachwörter-Training</title>
 <style>
-  :root{color-scheme:light dark;--navy:#1a2340;--navy-bg:#1a2340;--gold:#E8A838;--blue:#4A90D9;--green:#1a6b45;--red:#C0645A;--bg:#F5F2EB;--bg-page:#FFFFFF;--bg-elevated:#FFFBF0;--bg-info:#EEF4FB;--fg:#1a1a1a;--fg-muted:#555a60;--fg-soft:#8a9ab8;--border:#D8D0C4;--font-serif:ui-serif,Georgia,serif;--font-sans:-apple-system,BlinkMacSystemFont,Roboto,sans-serif;--fs-base:15px;--fs-sm:13px;--fs-xs:11px;--fs-lg:17px;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--radius-sm:4px;--radius-md:8px;--radius-lg:10px;}
-  @media (prefers-color-scheme:dark){:root{color-scheme:light dark;--navy:#6c84c4;--navy-bg:#0d1018;--bg:#15171a;--bg-page:#1d2024;--bg-elevated:#25282c;--bg-info:#1d2840;--fg:#e8eaed;--fg-muted:#a8aeb6;--border:#3a3a3a;}}
+  :root{color-scheme:light dark;--navy:#1a2340;--navy-bg:#1a2340;--gold:#E8A838;--blue:#2A6CB8;--green:#1a6b45;--red:#A8473D;--bg:#F5F2EB;--bg-page:#FFFFFF;--bg-elevated:#FFFBF0;--bg-info:#EEF4FB;--fg:#1a1a1a;--fg-muted:#555a60;--fg-soft:#8a9ab8;--border:#D8D0C4;--font-serif:ui-serif,Georgia,serif;--font-sans:-apple-system,BlinkMacSystemFont,Roboto,sans-serif;--fs-base:1rem;--fs-sm:.882rem;--fs-xs:.765rem;--fs-lg:1.176rem;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--radius-sm:4px;--radius-md:8px;--radius-lg:10px;}
+  @media (prefers-color-scheme:dark){:root{color-scheme:light dark;--navy:#8fa3d9;--navy-bg:#0d1018;--bg:#15171a;--bg-page:#1d2024;--bg-elevated:#25282c;--bg-info:#1d2840;--fg:#e8eaed;--fg-muted:#b4bac2;--border:#4a4a4a;--green:#5DBA85;--blue:#6FB0E8;--red:#E29083;}}
   *,*::before,*::after{box-sizing:border-box;} body{margin:0;padding-top:env(safe-area-inset-top,0);font-family:var(--font-sans);font-size:var(--fs-base);line-height:1.6;color:var(--fg);background:var(--bg);}
   h1{font-family:var(--font-serif);font-weight:400;color:#fff;margin:0 0 var(--space-2);font-size:clamp(22px,4vw,28px);}
   *:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:var(--radius-sm);}
@@ -46,10 +46,10 @@
   .vokabel-filter,.lern-richtung{display:flex;gap:var(--space-1);flex-wrap:wrap;align-items:center;}
   .vokabel-filter button,.vokabel-shuffle,.vokabel-druck{min-height:36px;padding:var(--space-1) var(--space-3);border:1px solid var(--border);background:var(--bg-page);color:var(--fg);border-radius:var(--radius-sm);cursor:pointer;font:inherit;font-size:var(--fs-sm);}
   .vokabel-filter button[aria-pressed="true"]{background:var(--navy-bg);color:#fff;border-color:var(--navy-bg);}
-  .lern-richtung label{display:inline-flex;align-items:center;gap:var(--space-1);font-size:var(--fs-sm);cursor:pointer;padding:var(--space-1);}
+  .lern-richtung label{display:inline-flex;align-items:center;gap:var(--space-1);font-size:var(--fs-sm);cursor:pointer;padding:var(--space-1);min-height:44px;padding:0 var(--space-2);}
   .vokabel-shuffle{margin-left:auto;}
   .anleitung{font-size:var(--fs-sm);color:var(--fg-muted);margin:var(--space-2) 0;}
-  .stats{font-size:var(--fs-xs);color:var(--fg-soft);margin-top:var(--space-2);}
+  .stats{font-size:var(--fs-xs);color:var(--fg-muted);margin-top:var(--space-2);}
   .stats strong{color:var(--green);}
 
   /* Karteikarten */
@@ -133,7 +133,22 @@
     .vokabel-front .vk-wort,.vokabel-rueckseite .vk-erkl{display:inline!important;} .vokabel-front .vk-erkl,.vokabel-rueckseite .vk-wort{display:none!important;}
     .vokabel-quelle{color:#000;}
   }
-</style>
+
+    /* ===================================================================
+       ADR-0036 — iPad zuerst, iPhone danach (Apple Human Interface Guidelines)
+       Grundschrift folgt der am Gerät eingestellten Textgröße (Dynamic Type),
+       Tippflächen ≥ 44 × 44, Felder ≥ 16 px (kein Auto-Zoom), Hover nur mit Maus.
+       =================================================================== */
+    html { font-size: 106.25%; }
+    @supports (-webkit-touch-callout: none) { html { font: -apple-system-body; } }
+    /* Mindestmaße bewusst mit !important: gelten über alle Klassen hinweg */
+    button, [role="button"], summary, select { min-height: 44px !important; min-width: 44px;
+      touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    button:active { filter: brightness(.9); }
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+    textarea, select { font-size: max(1rem, 16px) !important; min-height: 44px !important; }
+    @media (hover: none) { button:hover { transform: none !important; } }
+  </style>
 </head>
 <body data-modus="karten">
 

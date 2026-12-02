@@ -37,9 +37,9 @@
       --navy-bg:     #1a2340;
       --navy-soft:   #2a3a5a;
       --gold:        #E8A838;
-      --blue:        #4A90D9;
+      --blue:        #2A6CB8;   /* ADR-0036 (vorher #4A90D9) */
       --green:       #1a6b45;
-      --red:         #C0645A;
+      --red:         #A8473D;   /* ADR-0036 (vorher #C0645A) */
 
       --bg:          #F5F2EB;
       --bg-page:     #FFFFFF;
@@ -60,8 +60,8 @@
       --font-mono:   ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
                      "Liberation Mono", monospace;
 
-      --fs-base: 15px; --fs-sm: 13px; --fs-xs: 11px; --fs-lg: 17px;
-      --fs-h3: 18px;   --fs-h2: 22px; --fs-h1: clamp(24px, 4vw, 32px);
+      --fs-base: 1rem; --fs-sm: .882rem; --fs-xs: .765rem; --fs-lg: 1.176rem; /* ADR-0036: 17/15/13/20 */
+      --fs-h3: 1.176rem; --fs-h2: 1.294rem; --fs-h1: clamp(1.647rem, 1.2rem + 2vw, 2rem);
       --lh-body: 1.65; --lh-heading: 1.25;
 
       --space-1: 4px;  --space-2: 8px;  --space-3: 12px;
@@ -75,7 +75,7 @@
 
     @media (prefers-color-scheme: dark) {
       :root {
-        --navy: #6c84c4; --navy-bg: #0d1018; --navy-soft: #aab8d8; --gold: #E8A838;
+        --navy: #8fa3d9; --navy-bg: #0d1018; --navy-soft: #aab8d8; --gold: #E8A838;
         --blue: #6FB0E8; --green: #5DBA85;     --red:  #E29083;
         --bg: #15171a; --bg-page: #1d2024; --bg-elevated: #25282c;
         --bg-info: #1d2840;
@@ -362,8 +362,23 @@
     }
     body.a4-preview .page-break-hint::after {
       content: '↓ neue A4-Seite ↓'; background: #888; color: #fff;
-      font-size: 10px; padding: 2px 8px;
+      font-size: var(--fs-xs); padding: 2px 8px;
     }
+  
+    /* ===================================================================
+       ADR-0036 — iPad zuerst, iPhone danach (Apple Human Interface Guidelines)
+       Grundschrift folgt der am Gerät eingestellten Textgröße (Dynamic Type),
+       Tippflächen ≥ 44 × 44, Felder ≥ 16 px (kein Auto-Zoom), Hover nur mit Maus.
+       =================================================================== */
+    html { font-size: 106.25%; }
+    @supports (-webkit-touch-callout: none) { html { font: -apple-system-body; } }
+    /* Mindestmaße bewusst mit !important: gelten über alle Klassen hinweg */
+    button, [role="button"], summary, select { min-height: 44px !important; min-width: 44px;
+      touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    button:active { filter: brightness(.9); }
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+    textarea, select { font-size: max(1rem, 16px) !important; min-height: 44px !important; }
+    @media (hover: none) { button:hover { transform: none !important; } }
   </style>
 </head>
 <body>
