@@ -136,6 +136,7 @@ tools/
   fachwoerter_test.py          Fachwörter-Training im Browser durchspielen
   handyquiz_bauen.py           Handyquiz: Daten prüfen (Distraktor → Fehlvorstellung), Seite bauen
   handyquiz_test.py            Handyquiz im Browser durchspielen
+  ipad_nachruesten.py          Fertige Seiten auf ADR-0036 nachrüsten (Block im <style>, Foliensätze ausgenommen)
   ipad_pruefen.py              Jede Seite auf iPad/iPhone messen: Tippflächen, Schrift, Felder, Kontrast, Breite (ADR-0036)
 AI_GUIDE.md           Workflow für KI-Assistenten
 CHECKLIST.md          Vor-Veröffentlichung-Checkliste
@@ -243,6 +244,7 @@ Du musst kein:e Softwareentwickler:in sein. Lehrer:innen, die ihre eigenen didak
 | [0034](adr/0034-tor-nur-an-geprueften-antworten.md) | Ein Tor öffnet nur an geprüften, richtigen Antworten | Accepted |
 | [0035](adr/0035-handyquiz-fehlvorstellungen.md) | Handyquiz: Distraktoren zeigen auf Fehlvorstellungen | Proposed |
 | [0036](adr/0036-apple-leitlinien-ipad-iphone.md) | Apple-Leitlinien: iPad zuerst, iPhone danach (Schrift, Tippflächen, Scribble, Pencil, Kontrast, Prüfskript) | Accepted |
+| [0037](adr/0037-htmlshare-plattformregeln-speichern.md) | HTML-Share: Speichern über den Server, kein Export und kein Namensfeld dort, Vorrang nach Thema | Accepted |
 
 | Status | Bedeutung |
 |---|---|

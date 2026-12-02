@@ -137,8 +137,18 @@ function zeigeAufgabe(box, aufgabe, fertig) {
   if (f) { const i = f.querySelector('input'); i.focus(); f.addEventListener('submit', e => { e.preventDefault(); if (i.value.trim()) melde(i.value); }); }
 }
 // ADR-0002: nur lokal, Fehler (privater Modus) werden geschluckt; nur Spielstand/Bestwert, nie Namen (ADR-0033)
-const speicher = { lies(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
-                   schreib(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+// ADR-0037: Auf HTML-Share (pages.lernix.site) nie localStorage – alle Seiten teilen sich die Adresse.
+// Dort speichert HTMLShare.save (wenn die Freigabe „Eingaben speichern“ an hat), sonst nur bis zum Neuladen.
+const AUF_HTMLSHARE = /(^|\.)pages\.lernix\.site$/.test(location.hostname);
+const speicher = { hs: {},
+  lies(k, d) { if (AUF_HTMLSHARE) return k in this.hs ? this.hs[k] : d;
+               try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  schreib(k, v) { if (AUF_HTMLSHARE) { this.hs[k] = v; try { if (window.HTMLShare) HTMLShare.save(this.hs); } catch (e) {} return; }
+                  try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+function speicherLaden(fertig) {   // holt den Stand von HTML-Share und ruft danach fertig() auf
+  if (!(AUF_HTMLSHARE && window.HTMLShare && HTMLShare.load)) return;
+  HTMLShare.load().then(s => { if (s && typeof s === 'object') { Object.assign(speicher.hs, s); if (fertig) fertig(); } }).catch(() => {});
+}
 
 
 $('#titel').textContent = TITEL; $('#untertitel').textContent = UNTERTITEL; document.title = TITEL;

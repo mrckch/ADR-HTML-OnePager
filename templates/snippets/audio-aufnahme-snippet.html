@@ -179,10 +179,10 @@ function initAudioField(container) {
   let timerInterval = null;
 
   function getStoredAudio() {
-    // Externe Helfer-Funktion oder direktes localStorage
+    // Speicher-Helfer des Grundgerüsts (ADR-0037: auf HTML-Share kein localStorage)
     if (typeof getStateValue === 'function') return getStateValue(stateKey);
     try {
-      const raw = localStorage.getItem(typeof STORAGE_KEY !== 'undefined' ? STORAGE_KEY : 'onepager:state');
+      const raw = speicherLesen(typeof STORAGE_KEY !== 'undefined' ? STORAGE_KEY : 'onepager:state');
       if (!raw) return '';
       const parsed = JSON.parse(raw);
       return (parsed.data && parsed.data[stateKey]) || '';
@@ -196,11 +196,11 @@ function initAudioField(container) {
     }
     try {
       const KEY = typeof STORAGE_KEY !== 'undefined' ? STORAGE_KEY : 'onepager:state';
-      const raw = localStorage.getItem(KEY);
+      const raw = speicherLesen(KEY);
       const parsed = raw ? JSON.parse(raw)
         : { version: typeof SCHEMA_VERSION !== 'undefined' ? SCHEMA_VERSION : 1, data: {} };
       parsed.data[stateKey] = dataUrl;
-      localStorage.setItem(KEY, JSON.stringify(parsed));
+      speicherSchreiben(KEY, JSON.stringify(parsed));
     } catch (err) {
       console.error('Audio-Save fehlgeschlagen:', err);
       melde('Speicher voll: Aufnahme nicht gespeichert. Lösche eine ältere Aufnahme und nimm neu auf.');

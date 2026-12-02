@@ -983,23 +983,60 @@
     // ?solutions=1 → Lehrer-Modus, alle Lösungen sofort sichtbar
     const TEACHER_MODE = new URLSearchParams(location.search).has('solutions');
 
-    // --- Storage (ADR-0002) ---------------------------------------------
+    // --- Speicher (ADR-0002, ADR-0037) -----------------------------------
+    // Auf HTML-Share (pages.lernix.site) teilen sich alle Seiten aller Lehrkräfte die Adresse: dort nie
+    // localStorage. Der Stand geht über HTMLShare.save an den Server (Freigabe „Eingaben speichern“);
+    // ist das aus, hält die Seite ihn nur bis zum Neuladen. Anderswo (Datei, IServ) wie bisher localStorage.
+    const AUF_HTMLSHARE = /(^|\.)pages\.lernix\.site$/.test(location.hostname);
+    const HS_STAND = {};          // Schlüssel → Text, wie localStorage
+    const HS_MAX = 60000;         // HTML-Share nimmt höchstens 64 KB je Seite
+    function hsSenden() {
+      if (!window.HTMLShare || !HTMLShare.save || HTMLShare.readOnly) return;
+      const stand = { ...HS_STAND };
+      for (const k in stand) {     // nie einen Namen an den Server
+        try { const p = JSON.parse(stand[k]); if (p && p.data && 'meta-name' in p.data) { delete p.data['meta-name']; stand[k] = JSON.stringify(p); } } catch {}
+      }
+      if (JSON.stringify(stand).length > HS_MAX) {   // Zeichnungen sind zu groß: ohne sie speichern
+        for (const k in stand) {
+          try {
+            const p = JSON.parse(stand[k]);
+            if (p && p.data) for (const f in p.data)
+              if (typeof p.data[f] === 'string' && p.data[f].startsWith('data:image')) delete p.data[f];
+            stand[k] = JSON.stringify(p);
+          } catch {}
+        }
+      }
+      try { HTMLShare.save(stand); } catch (e) { console.warn('HTMLShare.save', e); }
+    }
+    function speicherLesen(k) {
+      if (AUF_HTMLSHARE) return k in HS_STAND ? HS_STAND[k] : null;
+      try { return localStorage.getItem(k); } catch { return null; }
+    }
+    function speicherSchreiben(k, v) {
+      if (AUF_HTMLSHARE) { HS_STAND[k] = String(v); hsSenden(); return; }
+      localStorage.setItem(k, v);
+    }
+    function speicherLoeschen(k) {
+      if (AUF_HTMLSHARE) { delete HS_STAND[k]; hsSenden(); return; }
+      try { localStorage.removeItem(k); } catch {}
+    }
+
     function saveState(extra = {}) {
       const data = readUI();
       const payload = { version: SCHEMA_VERSION, data: { ...data, _revealed: revealedState() } };
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); }
-      catch (e) { console.warn('localStorage write failed', e); }
+      try { speicherSchreiben(STORAGE_KEY, JSON.stringify(payload)); }
+      catch (e) { console.warn('Speichern fehlgeschlagen', e); }
     }
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = speicherLesen(STORAGE_KEY);
         if (!raw) return {};
         const parsed = JSON.parse(raw);
         if (parsed.version !== SCHEMA_VERSION) return {};
         return parsed.data || {};
       } catch { return {}; }
     }
-    function clearState() { localStorage.removeItem(STORAGE_KEY); }
+    function clearState() { speicherLoeschen(STORAGE_KEY); }
 
     // --- Felder lesen / schreiben ---------------------------------------
     function getFields() { return Array.from(document.querySelectorAll('[data-state]')); }
@@ -1564,7 +1601,7 @@
        ============================================================ */
     function exportHTML() {
       commitSave();
-      const stateRaw = localStorage.getItem(STORAGE_KEY);
+      const stateRaw = speicherLesen(STORAGE_KEY);
       if (!stateRaw) { showToast('Noch nichts zum Speichern.', { kind: 'error' }); return; }
       // Das Ende-Tag des Skripts im gespeicherten Zustand maskieren (als `<\/script>`), damit das
       // eingebettete Skript-Tag nicht vorzeitig endet. Achtung: Auch in Kommentaren hier nie das
@@ -1782,11 +1819,11 @@
     // --- Initial laden --------------------------------------------------
 
     // ADR-0020: Wenn die Datei aus einem HTML-Export stammt, übernimm den
-    // eingebetteten State in den localStorage, bevor wir laden.
+    // eingebetteten State in den Speicher, bevor wir laden.
     const embedded = document.getElementById('embedded-state');
     if (embedded && embedded.textContent.trim()) {
       try {
-        localStorage.setItem(STORAGE_KEY, embedded.textContent);
+        speicherSchreiben(STORAGE_KEY, embedded.textContent);
         // Nicht direkt Toast — kommt erst nachdem UI da ist
         setTimeout(() => showToast('Eingebettete Antworten geladen.'), 200);
       } catch (e) { console.warn('Embedded state load failed', e); }
@@ -1798,6 +1835,25 @@
     const initial = loadState();
     writeUI(initial);
     applyRevealedState(initial._revealed || {});
+
+    // ADR-0037: Auf HTML-Share gibt es keinen Export (Antworten samt Name dürfen die Seite nicht verlassen);
+    // A4-Vorschau und Drucken bleiben. Den gespeicherten Stand holt die Seite vom Server.
+    if (AUF_HTMLSHARE) {
+      // Kein Namensfeld auf HTML-Share: Es würde mit „Eingaben speichern“ an den Server gehen.
+      const nameFeld = document.getElementById('meta-name');
+      if (nameFeld) (nameFeld.closest('.meta-field') || nameFeld).remove();
+      document.querySelectorAll('[data-action="import"],[data-action="export"],[data-action="export-html"]')
+        .forEach(b => { b.hidden = true; b.style.display = 'none'; });
+      if (window.HTMLShare && HTMLShare.load) {
+        HTMLShare.load().then(s => {
+          if (!s || typeof s !== 'object') return;
+          Object.keys(s).forEach(k => { if (typeof s[k] === 'string') HS_STAND[k] = s[k]; });
+          const d = loadState();
+          if (Object.keys(d).length) { writeUI(d); applyRevealedState(d._revealed || {}); }
+          document.dispatchEvent(new CustomEvent('speicher-geladen'));
+        }).catch(() => {});
+      }
+    }
     bindAutoSave();
     updateProgress();
 

@@ -166,6 +166,7 @@ Wenn ein Punkt nicht eindeutig erfüllt ist, flagge ihn explizit der Lehrkraft.
 - **Nicht** Core-ADRs durch Profile außer Kraft setzen — Profile dürfen nur neu gewichten
 - **Nicht** Lösungen im Klartext im DOM ablegen, wenn das gewählte Profil Anti-Spoiler vorsieht (Lösungszettel-Profil)
 - **Nicht** externe CDN-Links einfügen (ADR-0001)
+- **HTML-Share** ([ADR-0037](adr/0037-htmlshare-plattformregeln-speichern.md)): Regeln von HTML-Share vor dem Bau lesen (MCP `get_regeln` „lernseite-bauen“); dort nie `localStorage`, nur `HTMLShare.load/save` über die Speicher-Helfer der Vorlagen; kein Export und kein Namensfeld; keine Lösungen zu Tests, nichts nur für Lehrkräfte; nichts von Dritten nachladen außer jsdelivr/cdnjs mit fester Version.
 - **Nicht** `alert()`, `confirm()`, `prompt()`, `type="number"`, feste `px`-Schriftgrößen oder Hover-only-Bedienung verwenden (ADR-0036)
 - **Nicht** auf eigene Faust neue Patterns erfinden — wenn etwas fehlt: das **als ADR/Profil-Vorschlag** an die Lehrkraft melden
 

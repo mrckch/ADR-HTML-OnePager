@@ -6,7 +6,7 @@
   ADR-0001 (eine Datei), ADR-0002 (Stand in localStorage), ADR-0006 (Smartphone zuerst),
   ADR-0009 (Rückmeldung als Text), ADR-0011 (Selbst-Korrektur bei den Karten und beim Test „Schreiben“).
   HTML-Share: Stand und Versuche gehen über HTMLShare.load/save/submit an den Server, wenn die Freigabe
-  „Eingaben speichern“ eingeschaltet hat; ohne HTML-Share läuft die Seite nur mit localStorage.
+  „Eingaben speichern“ eingeschaltet hat; localStorage nur außerhalb von HTML-Share (ADR-0037).
 -->
 <html lang="de">
 <head>
@@ -225,6 +225,7 @@ const D=JSON.parse(document.getElementById('fw-daten').textContent);
 const W=D.woerter.map((w,i)=>Object.assign({},w,{id:w.id||('v'+(i+1))}));
 const WID={};W.forEach(w=>{WID[w.id]=w;});
 const KEY='onepager:'+D.slug+':state';
+const AUF_HTMLSHARE=/(^|\.)pages\.lernix\.site$/.test(location.hostname); /* ADR-0037: dort nie localStorage */
 const RO=!!(window.HTMLShare&&HTMLShare.readOnly); /* RO = Lehrkraft sieht einen Stand an */
 let VERSUCHE=[];   /* fertige Versuche: {t,art,score,max,falsch:[Wörter]} */
 let LAUFEND={};    /* angefangene Versuche je Art: {order:[ids],pos,score,falsch:[Wörter]} */
@@ -268,9 +269,9 @@ function writeUI(d){document.querySelectorAll('[data-state]').forEach(e=>{
 function gueltig(l){return !!(l&&Array.isArray(l.order)&&l.order.length&&l.order.every(id=>WID[id])&&l.pos>=0&&l.pos<=l.order.length);}
 function nimmLaufend(l){const r={};if(l&&typeof l==='object')Object.keys(ARTEN).forEach(a=>{if(gueltig(l[a]))r[a]=l[a];});return r;}
 function saveState(){if(RO)return;const d=readUI();
-  try{localStorage.setItem(KEY,JSON.stringify({version:1,data:d,versuche:VERSUCHE,laufend:LAUFEND}));}catch(e){}
+  if(!AUF_HTMLSHARE)try{localStorage.setItem(KEY,JSON.stringify({version:1,data:d,versuche:VERSUCHE,laufend:LAUFEND}));}catch(e){}
   try{if(window.HTMLShare)HTMLShare.save({v:1,karten:d,versuche:VERSUCHE,laufend:LAUFEND});}catch(e){}}
-function loadState(){if(RO)return{};try{const r=localStorage.getItem(KEY);if(!r)return{};const p=JSON.parse(r);if(p.version!==1)return{};
+function loadState(){if(RO||AUF_HTMLSHARE)return{};try{const r=localStorage.getItem(KEY);if(!r)return{};const p=JSON.parse(r);if(p.version!==1)return{};
   VERSUCHE=Array.isArray(p.versuche)?p.versuche:[];LAUFEND=nimmLaufend(p.laufend);return p.data||{};}catch(e){return{};}}
 
 const saveDot=document.getElementById('save-dot'),saveLabel=document.getElementById('save-label');

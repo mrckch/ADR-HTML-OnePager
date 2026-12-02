@@ -183,7 +183,7 @@ const TYP_LABEL = {
 };
 
 function getEintraege() {
-  const raw = localStorage.getItem(STORAGE_KEY);
+  const raw = speicherLesen(STORAGE_KEY);
   if (!raw) return [];
   try {
     const parsed = JSON.parse(raw);
@@ -192,14 +192,14 @@ function getEintraege() {
 }
 
 function setEintraege(arr) {
-  const raw = localStorage.getItem(STORAGE_KEY);
+  const raw = speicherLesen(STORAGE_KEY);
   let parsed = raw ? JSON.parse(raw) : { version: SCHEMA_VERSION, data: {} };
   if (parsed.version === 1) {
     // Migration v1 → v2
     parsed = { version: SCHEMA_VERSION, data: { ...parsed.data } };
   }
   parsed.data._eintraege = arr;
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+  speicherSchreiben(STORAGE_KEY, JSON.stringify(parsed));
 }
 
 function addEintrag(typ) {
@@ -351,5 +351,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   renderEintraege();
+  document.addEventListener('speicher-geladen', renderEintraege);   // ADR-0037: Stand von HTML-Share
 });
 </script>

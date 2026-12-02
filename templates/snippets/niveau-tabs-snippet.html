@@ -5,7 +5,7 @@ Niveau-Tabs-Snippet (Profil: Differenzierung)
 
 Drei Anforderungsniveaus (★ Basis, ★★ Erweitert, ★★★ Experte)
 als Tab-Navigation. Schüler:in wählt selbst und wechselt jederzeit.
-Wahl wird im localStorage persistiert.
+Wahl wird über den Speicher des Grundgerüsts gemerkt (ADR-0037).
 
 Mit ?all-niveaus=1 oder ?solutions=1 (Lehrer-Modus) sind ALLE
 drei Niveaus gleichzeitig sichtbar — für Lehrer-Druck und
@@ -106,7 +106,7 @@ Konvention: prefix basis-1-a / erweitert-1-a / experte-1-a
       b.setAttribute('aria-selected', b.dataset.niveau === niveau));
     panes.forEach(p =>
       p.hidden = p.dataset.niveau !== niveau);
-    try { localStorage.setItem(NIVEAU_KEY, niveau); } catch {}
+    try { (typeof speicherSchreiben === 'function' ? speicherSchreiben : (k, v) => localStorage.setItem(k, v))(NIVEAU_KEY, niveau); } catch {}
   }
 
   document.querySelector('.niveau-tabs').addEventListener('click', e => {
@@ -115,7 +115,7 @@ Konvention: prefix basis-1-a / erweitert-1-a / experte-1-a
   });
 
   // Beim Laden: gespeichertes Niveau wiederherstellen
-  const saved = (() => { try { return localStorage.getItem(NIVEAU_KEY); } catch { return null; } })();
+  const saved = (() => { try { return typeof speicherLesen === 'function' ? speicherLesen(NIVEAU_KEY) : localStorage.getItem(NIVEAU_KEY); } catch { return null; } })();
   if (saved && document.querySelector(`.niveau-pane[data-niveau="${saved}"]`)) {
     setNiveau(saved);
   }

@@ -85,6 +85,13 @@ Vor dem Hochladen jeden Onepager einmal durchgehen. Abgeleitet aus den
 - [ ] Firefox (Desktop)
 - [ ] Sticky-Menü, Modal, Export/Import in jedem Browser kurz angetippt
 
+## 6b. HTML-Share (ADR-0037)
+
+- [ ] Kein `localStorage`/`sessionStorage`/Cookie auf pages.lernix.site (Speicher-Helfer der Vorlage benutzt)
+- [ ] Kein Export, kein Namensfeld auf HTML-Share; nichts nur für Lehrkräfte im Quelltext
+- [ ] Nichts von Dritten nachgeladen (keine Web-Schriften, Tracker, eingebetteten Videos); kein `http://`
+- [ ] Nach dem Hochladen: Datenschutz-Bericht ohne Befund
+
 ## 7a. iPad-Test (ADR-0036)
 
 Erst messen: `python3 tools/ipad_pruefen.py seite.html` muss „Alles ok.“ melden (iPad hoch/quer, geteilte
