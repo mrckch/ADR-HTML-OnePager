@@ -40,13 +40,13 @@ Der Onepager bündelt das Video mit den Fragen — die Schüler:in muss nicht zw
 Direkt nach dem Lernziel kommt das Video — als großes, sichtbares Element. **Nicht** in einem Akkordeon versteckt, nicht klein gemacht.
 
 ```html
-<div class="video-wrap">
-  <iframe src="https://www.youtube-nocookie.com/embed/..." …></iframe>
-</div>
-<p class="video-meta">📺 Erklärvideo · 8:47 Min</p>
+<figure class="video-karte" data-video="youtube" data-id="VIDEO_ID">
+  <a class="video-karte__link" href="https://www.youtube.com/watch?v=VIDEO_ID" target="_blank" rel="noopener">…</a>
+  <p class="video-karte__hinweis">Das Video liegt bei YouTube (Google). Erst wenn du es öffnest, gehen Daten von deinem Gerät an YouTube.</p>
+</figure>
 ```
 
-Snippet: [`templates/snippets/video-embed-snippet.html`](../templates/snippets/video-embed-snippet.html) — bietet Varianten für YouTube, Vimeo, lokales mp4 und externen Link.
+Snippet: [`templates/snippets/video-embed-snippet.html`](../templates/snippets/video-embed-snippet.html) — Video-Karte für YouTube und Vimeo (nie direkt eingebettet, [ADR-0039](../adr/0039-video-karte-statt-einbettung.md)) und eigene mp4-Datei.
 
 ### 2. Drei Aufgaben-Typen passend zum Flipped-Modell
 
@@ -89,10 +89,12 @@ Damit ist klar: das Onepager-Ergebnis dient als **Diskussionsgrundlage**, nicht 
 
 ### 5. Privatsphäre und Drittanbieter-Embed
 
-YouTube/Vimeo setzen Cookies. Im Profil-Doku der Lehrkraft klar machen:
-- **Bevorzugt**: `youtube-nocookie.com` oder Vimeo mit `?dnt=1` (Do Not Track)
-- **Bei Minderjährigen / strengen DS-Vorgaben**: lokale mp4-Dateien hochladen
-- **Schul-Firewall blockiert YouTube?** → Fallback-Link als externer Hinweis (Variante D im Snippet)
+Es gilt [ADR-0039](../adr/0039-video-karte-statt-einbettung.md):
+- **Zuerst**: Bildungsmediathek NRW oder eine eigene mp4-Datei
+- **Sonst**: YouTube/Vimeo als **Video-Karte** — beim Öffnen der Seite wird nichts vom Anbieter geladen
+- **Auf HTML-Share**: Karte ohne Skript, also nur Link (Regel der Plattform); „Hier abspielen“ (Zwei-Klick) nur auf anderen Servern
+- **Nie**: direkt eingebettetes Video, auch nicht mit `nocookie`
+- **Schul-Filter sperrt YouTube?** Die Karte zeigt Titel und Adresse; die Aufgaben müssen auch ohne Video lösbar sein
 
 ### 6. Druck-Tauglichkeit reduziert
 
@@ -134,13 +136,15 @@ Beim Drucken gibt es kein Video — der Onepager wird zu einem „nur Aufgaben"-
     </div>
 
     <h2>📺 Schau das Erklärvideo</h2>
-    <div class="video-wrap">
-      <iframe src="https://www.youtube-nocookie.com/embed/EXAMPLE_ID"
-              title="Brüche addieren"
-              allowfullscreen loading="lazy"
-              sandbox="allow-scripts allow-same-origin allow-presentation"></iframe>
-    </div>
-    <p class="video-meta">📺 Erklärvideo · 8:47 Min · Schau es ein- bis zweimal an</p>
+    <figure class="video-karte" data-video="youtube" data-id="EXAMPLE_ID">
+      <a class="video-karte__link" href="https://www.youtube.com/watch?v=EXAMPLE_ID" target="_blank" rel="noopener">
+        <span class="video-karte__bild" aria-hidden="true"></span>
+        <span class="video-karte__titel">Brüche addieren</span>
+        <span class="video-karte__meta">YouTube · 8:47 Min · öffnet in neuem Tab</span>
+      </a>
+      <p class="video-karte__hinweis">Das Video liegt bei YouTube (Google). Erst wenn du es öffnest, gehen Daten von deinem Gerät an YouTube.</p>
+      <p class="video-karte__adresse">https://www.youtube.com/watch?v=EXAMPLE_ID</p>
+    </figure>
 
     <div class="field">
       <label for="notizen">Notizen (was fällt dir auf? Was bleibt unklar?)</label>
@@ -195,7 +199,7 @@ Beim Drucken gibt es kein Video — der Onepager wird zu einem „nur Aufgaben"-
 - **Video nicht prominent** (klein, versteckt) → Schüler:innen überspringen es
 - **Aufgaben ohne Bezug zum Video** → das Video wird sinnlos
 - **Quiz mit Note nach dem Video** → erzeugt Druck statt Vorbereitung
-- **YouTube ohne `nocookie`** → Datenschutz-schwach
+- **Direkt eingebettetes Video** (auch mit `nocookie`) → Daten gehen beim Öffnen an den Anbieter; verboten nach ADR-0039
 - **Video > 20 Min** → Aufmerksamkeitsspanne überschritten, lieber in 2 Onepager teilen
 - **Keine „Mit-in-die-Stunde"-Sektion** → der Flipped-Effekt verpufft
 

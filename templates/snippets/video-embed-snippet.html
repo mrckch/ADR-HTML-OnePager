@@ -1,32 +1,43 @@
 <!--
 ================================================================
-Video-Embed-Snippet (Profil: Flipped Classroom)
+Video-Snippet (Profil: Flipped Classroom) — ADR-0039
 ================================================================
 
-Bettet ein Video prominent in den Onepager ein — als YouTube/
-Vimeo-iframe ODER als lokales mp4. Sandboxed, ohne externe
-Tracking-Scripts.
+Zeigt ein Video von YouTube oder Vimeo als VIDEO-KARTE: Titel, Dauer,
+Hinweis, Link. Beim Öffnen der Seite wird NICHTS von YouTube oder Vimeo
+geladen. Dazu Variante B für eine eigene mp4-Datei.
 
-Wichtig: das eingebettete iframe lädt vom Drittanbieter (YouTube,
-Vimeo). Das ist eine zulässige Ausnahme zu ADR-0001, weil:
-- Es ist ein <iframe>, nicht ein <script src=...>
-- Das Onepager-Verhalten funktioniert auch wenn der Drittanbieter
-  unerreichbar ist (Video wird nicht angezeigt, Rest funktioniert)
-- iframe ist sandboxed gegen Skript-Injektion
-- Schul-Firewalls, die YouTube blocken, können in der Profil-Doku
-  als bekannte Einschränkung dokumentiert werden
+Was die Karte je nach Ort tut (ADR-0039):
 
-Datenschutz-Hinweis:
-- YouTube/Vimeo setzt Cookies
-- Verwende für minderjährige Schüler:innen lieber lokale mp4-Dateien
-  oder zustimmungspflichtige Alternativen (z. B. die Schul-eigene
-  Videoplattform, Mediathek der Bundeszentrale, etc.)
+  Ort                                  Verhalten
+  -----------------------------------  ------------------------------------
+  HTML-Share (pages.lernix.site)       nur Link, neuer Tab (Regel von
+                                       HTML-Share: „YouTube & Co. nur als
+                                       Link“, Vorrang nach ADR-0037)
+  als Datei geöffnet (file://)         nur Link (YouTube spielt ohne
+                                       Herkunftsangabe nicht ab)
+  anderer Webserver (https)            Link UND Knopf „Hier abspielen“:
+                                       erst der Klick lädt das Video
+                                       (Zwei-Klick-Lösung)
+  Ausdruck                             Titel und Adresse zum Abtippen
+
+Nie direkt einbetten: kein <iframe> auf youtube.com, youtube-nocookie.com
+oder vimeo.com im HTML. Das Vorschaubild kommt nie von i.ytimg.com,
+sondern liegt als data:-Bild in der Datei oder fehlt (dann neutrale Fläche).
+
+Reihenfolge der Wahl (ADR-0039):
+  1. Bildungsmediathek NRW (Skill mediathek) oder eigene mp4 → Variante B
+  2. YouTube/Vimeo als Video-Karte → Variante A
+  3. nie: direkt eingebettetes Video
 
 ANWENDUNG
 -----------------------------------------------------------------
 1. CSS in den <style>-Bereich kopieren
-2. HTML-Block im <main> verwenden — eine der drei Varianten wählen
-3. Kein JS nötig
+2. HTML-Block im <main> verwenden (Variante A oder B)
+3. Skript: NUR für Seiten, die NICHT auf HTML-Share liegen. Für HTML-Share das
+   Skript weglassen – die Karte ist dann ein Link, und der Datenschutz-Bericht
+   bleibt „ok“ (mit Skript meldet er „warn“, weil die Adressen der Abspieler im
+   Quelltext stehen; geprüft 03.12.2026).
 
 ================================================================
 -->
@@ -34,96 +45,176 @@ ANWENDUNG
 
 <!-- CSS — in <style> einfügen -->
 <style>
+  .video-karte {
+    margin: var(--space-4, 16px) 0;
+    border: 1px solid var(--border, #DCE0E5);
+    border-radius: var(--radius-md, 3px);
+    background: var(--bg-card, #fff);
+    overflow: hidden;
+  }
+  .video-karte__link {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 var(--space-4, 16px);
+    align-items: center;
+    padding: var(--space-4, 16px);
+    color: inherit;
+    text-decoration: none;
+    min-height: 44px;                       /* Tippfläche, ADR-0036 */
+  }
+  .video-karte__link:focus-visible { outline: 3px solid var(--blue, #2460AE); outline-offset: -3px; }
+  .video-karte__bild {
+    grid-row: 1 / span 2;
+    position: relative;
+    width: 128px;
+    aspect-ratio: 16 / 9;
+    background: var(--bg-info, #EDF2FA);
+    border: 1px solid var(--border, #DCE0E5);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .video-karte__bild img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .video-karte__bild::after {              /* Abspiel-Dreieck */
+    content: "";
+    position: relative;
+    border-style: solid;
+    border-width: 12px 0 12px 20px;
+    border-color: transparent transparent transparent var(--blue, #2460AE);
+  }
+  .video-karte__titel { font-weight: 700; align-self: end; }
+  .video-karte__meta  { font-size: var(--fs-sm, .882rem); color: var(--fg-muted, #4B5563); align-self: start; }
+  .video-karte__hinweis {
+    margin: 0;
+    padding: var(--space-3, 12px) var(--space-4, 16px);
+    border-top: 1px solid var(--border, #DCE0E5);
+    font-size: var(--fs-sm, .882rem);
+    color: var(--fg-muted, #4B5563);
+  }
+  .video-karte__hier {
+    margin: 0 var(--space-4, 16px) var(--space-4, 16px);
+    min-height: 44px;
+    padding: 0 var(--space-4, 16px);
+    font: inherit;
+    font-weight: 600;
+    color: var(--blue, #2460AE);
+    background: transparent;
+    border: 1px solid var(--blue, #2460AE);
+    border-radius: var(--radius-md, 3px);
+    cursor: pointer;
+  }
+  .video-karte__rahmen { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+  .video-karte__rahmen iframe,
+  .video-wrap video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .video-karte__adresse { display: none; }
+
+  /* Variante B: eigene Datei */
   .video-wrap {
     position: relative;
     width: 100%;
     aspect-ratio: 16 / 9;
     background: #000;
-    border-radius: var(--radius-md);
+    border: 1px solid var(--border, #DCE0E5);
+    border-radius: var(--radius-md, 3px);
     overflow: hidden;
-    margin: var(--space-4) 0;
-    border: 1px solid var(--border);
+    margin: var(--space-4, 16px) 0;
   }
-  .video-wrap iframe,
-  .video-wrap video {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    border: 0;
-  }
-  .video-meta {
-    font-size: var(--fs-sm);
-    color: var(--fg-muted);
-    text-align: center;
-    margin-top: calc(-1 * var(--space-3));
-    margin-bottom: var(--space-4);
-  }
-  .video-fallback {
-    background: var(--bg-info);
-    border: 1px solid var(--blue);
-    padding: var(--space-3);
-    border-radius: var(--radius-md);
-    text-align: center;
+  .video-meta { font-size: var(--fs-sm, .882rem); color: var(--fg-muted, #4B5563); }
+
+  @media (max-width: 480px) {
+    .video-karte__bild { width: 88px; }
   }
 
-  /* Beim Drucken: Video weg, Hinweis stattdessen */
+  /* Ausdruck: kein Video, aber Titel und Adresse */
   @media print {
-    .video-wrap { display: none; }
-    .video-wrap::before {
-      content: "📺 [Video — bitte online ansehen]";
-      display: block;
-      padding: var(--space-6);
-      text-align: center;
-      border: 1px dashed #000;
-    }
+    .video-karte__rahmen, .video-karte__hier, .video-karte__hinweis, .video-wrap { display: none !important; }
+    .video-karte { border: 1px dashed #000; }
+    .video-karte__adresse { display: block; padding: 0 16px 12px; font-size: 10pt; word-break: break-all; }
   }
 </style>
 
 
-<!-- HTML — VARIANTE A: YouTube (datenschutz-vorsichtig: youtube-nocookie.com) -->
-<div class="video-wrap">
-  <iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID?rel=0"
-          title="Video-Titel"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowfullscreen
-          loading="lazy"
-          sandbox="allow-scripts allow-same-origin allow-presentation"></iframe>
-</div>
-<p class="video-meta">Quelle: YouTube — Titel der Reihe, Dauer ca. X Min</p>
+<!-- HTML — VARIANTE A: Video-Karte (YouTube oder Vimeo)
+     data-video:  "youtube" oder "vimeo"
+     data-id:     Kennung des Videos (YouTube: die 11 Zeichen hinter v=)
+     data-start:  optional, Startsekunde
+     href:        die normale Adresse des Videos – funktioniert auch ohne Skript
+     Vorschaubild: optional als <img src="data:image/jpeg;base64,…" alt=""> in
+                   .video-karte__bild; nie eine Adresse von ytimg.com oder vimeocdn.com -->
+<figure class="video-karte" data-video="youtube" data-id="VIDEO_ID" data-start="0">
+  <a class="video-karte__link" href="https://www.youtube.com/watch?v=VIDEO_ID" target="_blank" rel="noopener">
+    <span class="video-karte__bild" aria-hidden="true"></span>
+    <span class="video-karte__titel">Titel des Videos</span>
+    <span class="video-karte__meta">YouTube · Kanal oder Reihe · X:XX Min · öffnet in neuem Tab</span>
+  </a>
+  <p class="video-karte__hinweis">
+    Das Video liegt bei YouTube (Google). Erst wenn du es öffnest, gehen Daten von deinem Gerät an YouTube.
+  </p>
+  <p class="video-karte__adresse">https://www.youtube.com/watch?v=VIDEO_ID</p>
+</figure>
 
 
-<!-- HTML — VARIANTE B: Lokales mp4 (datenschutz-freundlich) -->
+<!-- HTML — VARIANTE B: eigene mp4-Datei (bevorzugt; auf HTML-Share als ZIP mit index.html) -->
 <!--
 <div class="video-wrap">
-  <video controls preload="metadata" poster="poster.jpg">
+  <video controls preload="metadata" playsinline poster="poster.jpg">
     <source src="erklaervideo-bruchrechnen.mp4" type="video/mp4">
     Dein Browser kann das Video nicht abspielen. <a href="erklaervideo-bruchrechnen.mp4">Herunterladen</a>.
   </video>
 </div>
-<p class="video-meta">Lokales Video · 4:23 Min</p>
+<p class="video-meta">Eigenes Video · 4:23 Min</p>
 -->
 
 
-<!-- HTML — VARIANTE C: Vimeo -->
-<!--
-<div class="video-wrap">
-  <iframe src="https://player.vimeo.com/video/VIMEO_ID?dnt=1"
-          title="Video-Titel"
-          allow="autoplay; fullscreen; picture-in-picture"
-          allowfullscreen
-          loading="lazy"
-          sandbox="allow-scripts allow-same-origin allow-presentation"></iframe>
-</div>
-<p class="video-meta">Quelle: Vimeo · Dauer ca. X Min</p>
--->
+<!-- JS — NUR für Seiten außerhalb von HTML-Share, ans Ende des <body>.
+     Baut den Knopf „Hier abspielen“ nur dort, wo Einbetten erlaubt ist und funktioniert.
+     Für HTML-Share diesen Block nicht mitkopieren. -->
+<script>
+(function () {
+  'use strict';
+  var AUF_HTMLSHARE = /(^|\.)pages\.lernix\.site$/.test(location.hostname);   /* ADR-0037 */
+  var IM_WEB = location.protocol === 'https:' || location.protocol === 'http:';
+  if (AUF_HTMLSHARE || !IM_WEB) return;                                       /* dort: nur Link (ADR-0039) */
 
+  /* Die Adresse des Abspielers entsteht erst hier, beim Klick – nie im HTML. */
+  var ANBIETER = {
+    youtube: function (id, start) {
+      return 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) +
+             '?autoplay=1&rel=0' + (start > 0 ? '&start=' + start : '');
+    },
+    vimeo: function (id, start) {
+      return 'https://player.vimeo.com/video/' + encodeURIComponent(id) +
+             '?dnt=1&autoplay=1' + (start > 0 ? '#t=' + start + 's' : '');
+    }
+  };
 
-<!-- HTML — VARIANTE D: Fallback ohne Video-Embed (Link nach extern) -->
-<!--
-<div class="video-fallback">
-  <p>📺 <strong>Schau dir das Video an</strong>:</p>
-  <p><a href="https://example.com/video" target="_blank" rel="noopener">Erklärvideo Bruchrechnen (4:23 Min)</a></p>
-  <p class="hint">Öffnet sich in einem neuen Tab. Schau es dir an und kehre dann zurück.</p>
-</div>
--->
+  document.querySelectorAll('.video-karte[data-video][data-id]').forEach(function (karte) {
+    var bauen = ANBIETER[karte.dataset.video];
+    var id = karte.dataset.id;
+    if (!bauen || !/^[\w-]{3,20}$/.test(id)) return;
+
+    var knopf = document.createElement('button');
+    knopf.type = 'button';
+    knopf.className = 'video-karte__hier';
+    knopf.textContent = 'Hier abspielen';
+    karte.appendChild(knopf);
+
+    knopf.addEventListener('click', function () {
+      var titel = (karte.querySelector('.video-karte__titel') || {}).textContent || 'Video';
+      var rahmen = document.createElement('div');
+      rahmen.className = 'video-karte__rahmen';
+      var f = document.createElement('iframe');
+      f.title = titel;
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true;
+      f.referrerPolicy = 'strict-origin-when-cross-origin';   /* YouTube verlangt die Herkunft, sonst Fehler 153 */
+      f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation allow-popups');
+      f.src = bauen(id, parseInt(karte.dataset.start, 10) || 0);
+      rahmen.appendChild(f);
+      karte.insertBefore(rahmen, karte.firstChild);
+      knopf.remove();
+      f.focus();
+    });
+  });
+})();
+</script>

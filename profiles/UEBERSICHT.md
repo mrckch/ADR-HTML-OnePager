@@ -194,7 +194,7 @@ Profile sind grundsätzlich kombinierbar, aber manche Mischungen sind **didaktis
 | **Methoden-Onepager ohne Reflexions-Phase** | Methodenlernen ohne Reflexion bleibt oberflächlich |
 | **Recherche mit nur einer Pflicht-Quelle** | Keine echte Synthese möglich, Schüler:innen nehmen die erste Wikipedia-Seite |
 | **Concept Map mit > 15 Knoten** | Unübersichtlich, Vernetzung wird unbeherrschbar |
-| **Flipped Classroom mit YouTube ohne `nocookie`** | Datenschutz-schwach, Schul-Firewall-Probleme |
+| **Flipped Classroom mit direkt eingebettetem Video** | Daten gehen beim Öffnen an den Anbieter; Video-Karte nach ADR-0039 |
 | **Lerntheke mit allen Aufgaben als „Pflicht"** | Keine Selbst-Differenzierung mehr |
 | **Code-Übungen mit `spellcheck="true"`** | Variablen werden als Tippfehler markiert |
 | **Statistik mit externer Chart-Library** (Chart.js, D3) | Verletzt ADR-0001 (Single-File) |

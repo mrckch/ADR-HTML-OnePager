@@ -90,6 +90,7 @@ Vor dem Hochladen jeden Onepager einmal durchgehen. Abgeleitet aus den
 - [ ] Kein `localStorage`/`sessionStorage`/Cookie auf pages.lernix.site (Speicher-Helfer der Vorlage benutzt)
 - [ ] Kein Export, kein Namensfeld auf HTML-Share; nichts nur für Lehrkräfte im Quelltext
 - [ ] Nichts von Dritten nachgeladen (keine Web-Schriften, Tracker, eingebetteten Videos); kein `http://`
+- [ ] Video von YouTube/Vimeo nur als Video-Karte **ohne Skript** (Link, neuer Tab, Hinweissatz); kein `<iframe>`, kein Vorschaubild vom Anbieter; Aufgaben auch ohne das Video lösbar (ADR-0039)
 - [ ] Nach dem Hochladen: Datenschutz-Bericht ohne Befund
 
 ## 7a. iPad-Test (ADR-0036)

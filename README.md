@@ -95,7 +95,7 @@ Hinter den Kulissen folgt die KI [`AI_GUIDE.md`](AI_GUIDE.md): erst Profil wähl
 | [Lektüre-/Buchtagebuch](profiles/lektuere.md) | Begleiter zu einem ganzen Buch über Wochen. Kapitelweise Einträge mit Zitaten und Reflexionen. |
 | [Methoden-/Strategien](profiles/methoden.md) | Lernmethode erklären + anwenden + reflektieren (z. B. SQ3R, Mindmap, Pomodoro). Inkl. Methoden-Karte zum Drucken. |
 | [Concept Map / Mindmap](profiles/concept-map.md) | Vorgegebene Begriffe per drag-and-drop platzieren, mit dem Stift verbinden. Wissens-Vernetzung. |
-| [Flipped Classroom](profiles/flipped-classroom.md) | Video + Aufgaben dazu. Vorbereitung zu Hause, Diskussion in der Stunde. YouTube-nocookie oder lokales mp4. |
+| [Flipped Classroom](profiles/flipped-classroom.md) | Video + Aufgaben dazu. Vorbereitung zu Hause, Diskussion in der Stunde. Video als Karte mit Link (ADR-0039) oder eigene mp4-Datei. |
 | [Lerntheke](profiles/lerntheke.md) | Aufgaben-Pool mit Pflicht/Wahl/Vertiefung-Markern. Schüler:in wählt Reihenfolge selbst, Filter-Toolbar. |
 | [Code-Übungen (Informatik)](profiles/code-uebung.md) | Code-Lesen mit Syntax-Highlighting, Code-Eingabe, Live-Preview für HTML/CSS, externe Sandboxen für Python/JS. |
 | [Statistik / Datenanalyse](profiles/statistik.md) | Eingebettete Datentabelle, Inline-SVG-Säulendiagramm, numerische Selbst-Korrektur mit Toleranz. |
@@ -247,6 +247,7 @@ Du musst kein:e Softwareentwickler:in sein. Lehrer:innen, die ihre eigenen didak
 | [0036](adr/0036-apple-leitlinien-ipad-iphone.md) | Apple-Leitlinien: iPad zuerst, iPhone danach (Schrift, Tippflächen, Scribble, Pencil, Kontrast, Prüfskript) | Accepted |
 | [0037](adr/0037-htmlshare-plattformregeln-speichern.md) | HTML-Share: Speichern über den Server, kein Export und kein Namensfeld dort, Vorrang nach Thema | Accepted |
 | [0038](adr/0038-design-system-v4-schule.md) | Design-System v4 „Schule“: Schulblau #2460AE, hell, flach, eckig; ein Hauptknopf, Rot nur für Löschen | Accepted |
+| [0039](adr/0039-video-karte-statt-einbettung.md) | Videos von YouTube und Vimeo als Video-Karte, nie direkt eingebettet; auf HTML-Share nur Link | Accepted |
 
 | Status | Bedeutung |
 |---|---|
