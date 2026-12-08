@@ -224,4 +224,4 @@ Falls du selbst (ohne KI) einen Onepager baust:
 3. Setze `ONEPAGER_SLUG`, Titel, UE-Label
 4. Füge Lernziele, Aufgaben, Hilfen, Lösungen nach dem Profil-Pattern ein
 5. Vor Veröffentlichung: `CHECKLIST.md` durchgehen
-6. Mit `?layout=a4` Druck prüfen, mit `?solutions=1` Lehrer-Lösungsblatt
+6. Mit `?layout=a4` Druck prüfen, mit `?solutions=1` Lehrer-Lösungsblatt. Soll die Seite gedruckt oder als PDF verteilt werden und ist es gewünscht: **A4-Blätter** ([ADR-0040](adr/0040-a4-blaetter.md)) – `<body data-a4="blaetter">`, Inhalt in `<section class="a4-blatt">` je Seite, dann `tools/a4_pruefen.py` bis „Alles ok.“ (Aufgaben zwischen Blättern verschieben, nicht Schrift verkleinern)

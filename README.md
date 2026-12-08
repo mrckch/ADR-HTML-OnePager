@@ -139,6 +139,7 @@ tools/
   design_v4.py                 Fertige Seiten auf Design v4 „Schule“ umstellen (ADR-0038)
   ipad_nachruesten.py          Fertige Seiten auf ADR-0036 nachrüsten (Block im <style>, Foliensätze ausgenommen)
   ipad_pruefen.py              Jede Seite auf iPad/iPhone messen: Tippflächen, Schrift, Felder, Kontrast, Breite (ADR-0036)
+  a4_pruefen.py                A4-Blätter messen und echt drucken: passt jedes Blatt auf eine Seite? (ADR-0040)
 AI_GUIDE.md           Workflow für KI-Assistenten
 CHECKLIST.md          Vor-Veröffentlichung-Checkliste
 CONTRIBUTING.md       Wenn du beitragen willst
@@ -152,6 +153,7 @@ Voll funktionsfähige Demos zum Anschauen und Kopieren:
 | Demo | Profil | Was es zeigt |
 |---|---|---|
 | [loesungszettel-bruchrechnen-kl7](examples/loesungszettel-bruchrechnen-kl7.html) | Lösungszettel | XOR-Cipher: Lösung erscheint nur bei richtiger Antwort |
+| [a4-blaetter-prozentrechnung-kl7](examples/a4-blaetter-prozentrechnung-kl7.html) | Arbeitsblatt (A4-Blätter) | Drei Blätter = drei Seiten in Druck und PDF; Vorschau zeigt zu volle Blätter (ADR-0040) |
 | [erarbeitungsseite-photosynthese-kl8](examples/erarbeitungsseite-photosynthese-kl8.html) | Erarbeitungsseite | 5-Phasen-Lernpfad mit Gating und Quiz |
 | [arbeitsheft-geometrie-kl7](examples/arbeitsheft-geometrie-kl7.html) | Digitales Arbeitsheft | Canvas-Stift-Eingabe für Konstruktionen |
 | [worked-example-flaechenberechnung-kl6](examples/worked-example-flaechenberechnung-kl6.html) | Worked Examples | Drei-Stufen-Sequenz nach Sweller (Beispiel → Faded → Analog) |
@@ -248,6 +250,7 @@ Du musst kein:e Softwareentwickler:in sein. Lehrer:innen, die ihre eigenen didak
 | [0037](adr/0037-htmlshare-plattformregeln-speichern.md) | HTML-Share: Speichern über den Server, kein Export und kein Namensfeld dort, Vorrang nach Thema | Accepted |
 | [0038](adr/0038-design-system-v4-schule.md) | Design-System v4 „Schule“: Schulblau #2460AE, hell, flach, eckig; ein Hauptknopf, Rot nur für Löschen | Accepted |
 | [0039](adr/0039-video-karte-statt-einbettung.md) | Videos von YouTube und Vimeo als Video-Karte, nie direkt eingebettet; auf HTML-Share nur Link | Accepted |
+| [0040](adr/0040-a4-blaetter.md) | A4-Blätter (optional): `data-a4="blaetter"`, je `section.a4-blatt` eine Seite in Druck und PDF, Vorschau = Druck, Prüfskript | Accepted |
 
 | Status | Bedeutung |
 |---|---|

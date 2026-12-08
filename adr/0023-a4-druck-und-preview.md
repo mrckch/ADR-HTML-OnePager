@@ -111,6 +111,8 @@ Beim Initialisieren: `setA4Preview(new URLSearchParams(location.search).get('lay
 - Bei langen Aufgaben: lieber zwei kleinere Aufgaben-Karten, damit `break-inside: avoid` nicht in Konflikt mit der Seitengröße gerät
 - Bilder und SVGs auf < 100% Breite halten, sonst Druckumbruch unschön
 
+> **Ergänzung (2026-12-08):** Mit [ADR-0040](0040-a4-blaetter.md) gibt es optional A4-Blätter. In diesem Modus wird die Vorschau aus dem Druck-CSS gespiegelt (kein zweiter Block), und Strg+P aus der Vorschau druckt ohne Vorschau-Rahmen.
+
 ## Verwandte ADRs
 
 - [ADR-0007](0007-druck-pdf-optimierung.md) — Ursprüngliche Druck-Entscheidung, hier konkretisiert/ergänzt

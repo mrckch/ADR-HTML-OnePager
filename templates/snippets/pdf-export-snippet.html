@@ -22,6 +22,13 @@ Nur ein einzelner Block, der höher als eine ganze A4-Seite ist,
 muss als Notfall getrennt werden. Besser: solche Blöcke kleiner
 halten (z. B. eine lange Aufgabe in zwei Karten teilen).
 
+A4-BLÄTTER (ADR-0040, optional):
+-----------------------------------------------------------------
+Hat die Seite <body data-a4="blaetter"> und <section class="a4-blatt">,
+wird jedes Blatt genau eine PDF-Seite, mit 18 mm Rand wie im Druck
+(statt 2,5 cm). Nur ein zu volles Blatt wird blockweise auf weitere
+Seiten verteilt (Notfall; vorher mit tools/a4_pruefen.py prüfen).
+
 
 SEITENRAND:
 -----------------------------------------------------------------
@@ -85,6 +92,16 @@ bleiben.
      Kopfzeile ohne Bleed im Inhaltsrahmen. Der 25mm-Rand kommt aus addImage(). */
   body.pdf-rendering .page        { width: 160mm; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
   body.pdf-rendering .page-header { margin: 0 0 8mm; padding: 8mm 0 6pt; }
+
+  /* ADR-0040 A4-Blätter: Rand 18 mm wie @page → Inhaltsbreite 174 mm, Kopf wie im Druck,
+     keine Trennstriche und Warnungen im Bild (der Schnitt kommt aus dem JS). */
+  body.pdf-rendering[data-a4="blaetter"] .page        { width: 174mm; }
+  body.pdf-rendering[data-a4="blaetter"] .page-header { margin: 0 0 10pt; padding: 0 0 6pt; }
+  body.pdf-rendering[data-a4="blaetter"] .a4-blatt + .a4-blatt { border: 0 !important; margin: 0 !important; padding: 0 !important; }
+  body.pdf-rendering[data-a4="blaetter"] .a4-blatt::before,
+  body.pdf-rendering[data-a4="blaetter"] .a4-blatt::after,
+  body.pdf-rendering[data-a4="blaetter"] .a4-grenze { display: none !important; }
+  body.pdf-rendering[data-a4="blaetter"] .a4-blatt { outline: 0 !important; background: none !important; }
 
   /* Fortschritts-Modal während des Renderns */
   #pdf-progress[hidden] { display: none; }
@@ -194,8 +211,11 @@ async function exportPDF() {
     fill.style.width = '60%';
     label.textContent = 'PDF wird zusammengesetzt …';
 
-    const marginMm   = 25;                    // Seitenrand überall (2,5 cm)
-    const contentWmm = 210 - 2 * marginMm;    // 160 — muss .page-Breite (body.pdf-rendering) entsprechen
+    // ADR-0040: Mit A4-Blättern ist jedes .a4-blatt eine Seite, Rand wie im Druck (18 mm).
+    const blaetter   = document.body.dataset.a4 === 'blaetter'
+                       ? Array.from(target.querySelectorAll('.a4-blatt')) : [];
+    const marginMm   = blaetter.length ? 18 : 25;   // Seitenrand überall (sonst 2,5 cm)
+    const contentWmm = 210 - 2 * marginMm;    // 160 bzw. 174 — muss .page-Breite (body.pdf-rendering) entsprechen
     const contentHmm = 297 - 2 * marginMm;    // 247 — nutzbare Höhe pro Seite
     const mmPerPx    = contentWmm / canvas.width;        // Canvas wurde in Inhaltsbreite gerendert
     const pagePx     = Math.floor(contentHmm / mmPerPx); // eine Inhaltsseite in Canvas-Pixeln
@@ -224,26 +244,44 @@ async function exportPDF() {
     //   Block zu zerschneiden. Eine verwaiste Überschrift am Seitenende wird auf
     //   die nächste Seite gezogen. Ein Block, der höher als eine ganze Seite ist,
     //   muss als Notfall getrennt werden (besser: solche Blöcke kleiner halten).
-    const pages = [];
-    let start = 0;
-    while (start < canvas.height - 1) {
-      const limit = start + pagePx;
-      let k = 0;
-      while (k < items.length && items[k].bottom <= limit + 0.5) k++;
-      let end;
-      if (k >= items.length) {
-        end = canvas.height;                         // Rest passt komplett
-      } else if (items[k].top > start + 1) {
-        end = Math.min(items[k].top, limit);         // vor dem Block bzw. am Seitenlimit (Lücke) trennen
-        for (let p = k - 1; p >= 0 && items[p].heading && items[p].top > start + 1; p--) {
-          end = items[p].top;                        // Überschrift nicht am Seitenende verwaisen lassen
+    function packen(von, bis) {
+      const pages = [];
+      let start = von;
+      while (start < bis - 1) {
+        const limit = start + pagePx;
+        let k = 0;
+        while (k < items.length && items[k].bottom <= limit + 0.5) k++;
+        let end;
+        if (k >= items.length || bis <= limit) {
+          end = bis;                                   // Rest passt komplett
+        } else if (items[k].top > start + 1) {
+          end = Math.min(items[k].top, limit);         // vor dem Block bzw. am Seitenlimit (Lücke) trennen
+          for (let p = k - 1; p >= 0 && items[p].heading && items[p].top > start + 1; p--) {
+            end = items[p].top;                        // Überschrift nicht am Seitenende verwaisen lassen
+          }
+        } else {
+          end = limit;                                 // Block höher als Seite → Notfall-Schnitt
         }
-      } else {
-        end = limit;                                 // Block höher als Seite → Notfall-Schnitt
+        if (end <= start) end = Math.min(limit, bis);
+        pages.push({ start, end });
+        start = end;
       }
-      if (end <= start) end = Math.min(limit, canvas.height);
-      pages.push({ start, end });
-      start = end;
+      return pages;
+    }
+
+    let pages;
+    if (blaetter.length) {
+      // Schnitt genau an den Blattgrenzen; ein zu volles Blatt wird in sich gepackt.
+      const grenzen = blaetter.slice(1)
+        .map(b => Math.round((b.getBoundingClientRect().top - targetRect.top) * realScale));
+      grenzen.unshift(0); grenzen.push(canvas.height);
+      pages = [];
+      for (let g = 0; g < grenzen.length - 1; g++) {
+        if (grenzen[g + 1] - grenzen[g] <= pagePx + 1) pages.push({ start: grenzen[g], end: grenzen[g + 1] });
+        else pages.push(...packen(grenzen[g], grenzen[g + 1]));
+      }
+    } else {
+      pages = packen(0, canvas.height);
     }
 
     // --- Schritt 4: pro berechneter Seite einen Bild-Ausschnitt in eine A4-Seite

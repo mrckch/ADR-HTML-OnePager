@@ -18,6 +18,9 @@
    10. Vor Veröffentlichung CHECKLIST.md durchgehen
 
   Lehrer-URL für Druck mit Lösungen: ?solutions=1
+  A4-Blätter (optional, ADR-0040): <body data-a4="blaetter"> und den Inhalt von
+  .content in <section class="a4-blatt"> je Seite teilen; prüfen mit
+  tools/a4_pruefen.py. Nicht mit .page-break-hint mischen.
 -->
 <html lang="de">
 <head>
@@ -792,6 +795,80 @@
     }
     .tb-btn--preview.is-active:hover { background: var(--brand-dark); color: #fff; }
     @media (prefers-color-scheme: dark) { .tb-btn--preview.is-active { background: #2F6BBE; } }
+    /* ===================================================================
+       ADR-0040 — A4-Blätter (optional)
+       Nur aktiv mit <body data-a4="blaetter">. Dann ist jede
+       <section class="a4-blatt"> genau eine A4-Seite: am Bildschirm ein
+       Strich mit „Seite n“, im Druck ein Seitenwechsel, im PDF-Export
+       (Snippet) eine PDF-Seite. Ohne das Attribut wirkt hier nichts.
+       Geometrie wie ADR-0023: @page-Rand 18 mm → nutzbar 174 × 261 mm.
+       =================================================================== */
+    body[data-a4="blaetter"] .content { counter-reset: a4-blatt; }
+    body[data-a4="blaetter"] .a4-blatt { counter-increment: a4-blatt;
+                                         position: relative; display: flow-root; }
+    body[data-a4="blaetter"] .a4-blatt + .a4-blatt {
+      border-top: 2px dashed var(--border);
+      margin-top: var(--space-8); padding-top: var(--space-5);
+    }
+    body[data-a4="blaetter"] .a4-blatt + .a4-blatt::before {
+      content: 'Seite ' counter(a4-blatt);
+      position: absolute; top: -0.8em; left: 50%; transform: translateX(-50%);
+      background: var(--bg-page); color: var(--fg-muted);
+      font-size: var(--fs-xs); padding: 0 var(--space-3);
+    }
+    /* Eingaben wachsen nicht: sonst schieben sie das Blatt über die Seite */
+    body[data-a4="blaetter"] textarea { resize: none; }
+
+    @media print {
+      body[data-a4="blaetter"] .a4-blatt + .a4-blatt {
+        break-before: page; page-break-before: always;
+        border: 0; margin: 0; padding: 0;
+      }
+      body[data-a4="blaetter"] .a4-blatt + .a4-blatt::before,
+      body[data-a4="blaetter"] .a4-blatt::after,
+      body[data-a4="blaetter"] .a4-grenze { display: none; }
+      body[data-a4="blaetter"] .a4-blatt { outline: 0; background: none; }
+      /* Strg+P aus der A4-Vorschau: Vorschau-Rahmen weg, sonst kommt eine Seite mehr */
+      body.a4-preview[data-a4="blaetter"] { background: #fff; padding: 0; }
+      body.a4-preview[data-a4="blaetter"] .page { width: auto; min-height: 0; margin: 0;
+                                                  padding: 0; box-shadow: none; }
+      body.a4-preview[data-a4="blaetter"] .page-header { margin: 0 0 10pt; padding: 0 0 6pt; }
+      body.a4-preview[data-a4="blaetter"] .a4-blatt + .a4-blatt { margin: 0; padding: 0; border: 0; }
+    }
+
+    /* A4-Vorschau: Strich über die ganze Blattbreite, Kopf wie im Druck */
+    body.a4-preview[data-a4="blaetter"] .page-header { margin-bottom: 10pt; }
+    body.a4-preview[data-a4="blaetter"] .a4-blatt + .a4-blatt {
+      border-top: 1px dashed #000;
+      margin: 12mm -18mm 0; padding: 12mm 18mm 0;
+    }
+    body.a4-preview[data-a4="blaetter"] .a4-blatt + .a4-blatt::before {
+      display: block; content: '↓ Seite ' counter(a4-blatt) ' ↓';
+      background: #888; color: #fff; padding: 2px 8px; top: -0.8em;
+    }
+    /* Zu volles Blatt (a4Pruefen): roter Rahmen, rote Linie am Seitenende, Hinweis – nur Bildschirm */
+    @media screen {
+      body.a4-preview[data-a4="blaetter"] .a4-blatt.ist-zu-voll {
+        outline: 2pt dashed #B3261E; outline-offset: 2mm;
+      }
+      .a4-grenze { display: none; }
+      body.a4-preview[data-a4="blaetter"] .ist-zu-voll > .a4-grenze {
+        display: block; position: absolute; z-index: 2; left: -2mm; right: -2mm;
+        top: var(--a4-grenze); border-top: 2pt solid #B3261E; pointer-events: none;
+      }
+      body.a4-preview[data-a4="blaetter"] .ist-zu-voll > .a4-grenze::after {
+        content: 'Seitenende'; position: absolute; right: 0; top: 0;
+        background: #B3261E; color: #fff; font-size: 8pt; padding: 0 4pt;
+      }
+      body.a4-preview[data-a4="blaetter"] .a4-blatt.ist-zu-voll::after {
+        display: block; content: 'Seite ' counter(a4-blatt) ' ist ' attr(data-a4-zuvoll) ' zu voll';
+        position: absolute; top: 0; right: 0;
+        background: #B3261E; color: #fff; font-size: 9pt; padding: 1pt 6pt;
+      }
+    }
+    /* ===================================================================
+       /ADR-0040 A4-Blätter
+       =================================================================== */
   </style>
 </head>
 <body>
@@ -1832,6 +1909,87 @@
       if (on) url.searchParams.set('layout', 'a4');
       else    url.searchParams.delete('layout');
       history.replaceState(null, '', url);
+      if (on) requestAnimationFrame(() => a4Pruefen());   // ADR-0040
+    }
+
+    // --- ADR-0040: A4-Blätter (nur mit <body data-a4="blaetter">) --------
+    // Misst in der A4-Vorschau jedes .a4-blatt gegen die nutzbare Höhe einer
+    // A4-Seite und markiert zu volle Blätter. Gibt je Blatt Höhe und freien
+    // Platz in mm zurück (für tools/a4_pruefen.py); außerhalb der Vorschau null.
+    const A4_NUTZHOEHE_MM = 297 - 2 * 18;   // muss dem @page-Rand (ADR-0023) entsprechen
+    function a4Pruefen() {
+      const blaetter = Array.from(document.querySelectorAll('.a4-blatt'));
+      if (document.body.dataset.a4 !== 'blaetter' || !blaetter.length) return [];
+      if (!document.body.classList.contains('a4-preview')) return null;
+      const probe = document.createElement('div');
+      probe.style.cssText = 'position:absolute;visibility:hidden;height:100mm;width:1px';
+      document.body.appendChild(probe);
+      const pxProMm = probe.getBoundingClientRect().height / 100;
+      probe.remove();
+      const kopf = document.querySelector('.page-header');
+      const seite = document.querySelector('.page');
+      return blaetter.map((b, i) => {
+        const r = b.getBoundingClientRect(), s = getComputedStyle(b);
+        let oben;
+        if (i === 0 && kopf) oben = kopf.getBoundingClientRect().top + parseFloat(getComputedStyle(kopf).paddingTop);
+        else if (i === 0)    oben = seite.getBoundingClientRect().top + parseFloat(getComputedStyle(seite).paddingTop);
+        else                 oben = r.top + parseFloat(s.borderTopWidth) + parseFloat(s.paddingTop);
+        const hoeheMm = (r.bottom - oben) / pxProMm;
+        const ueberMm = hoeheMm - A4_NUTZHOEHE_MM;
+        const zuVoll = ueberMm > 0.5;
+        b.classList.toggle('ist-zu-voll', zuVoll);
+        let linie = b.querySelector(':scope > .a4-grenze');
+        if (zuVoll && !linie) {
+          linie = document.createElement('div');
+          linie.className = 'a4-grenze'; linie.setAttribute('aria-hidden', 'true');
+          b.appendChild(linie);
+        }
+        b.style.setProperty('--a4-grenze', (oben - r.top + A4_NUTZHOEHE_MM * pxProMm) + 'px');
+        if (zuVoll) b.dataset.a4Zuvoll = (ueberMm / 10).toFixed(1).replace('.', ',') + ' cm';
+        else delete b.dataset.a4Zuvoll;
+        return { seite: i + 1, hoehe_mm: Math.round(hoeheMm), frei_mm: Math.round(-ueberMm) };
+      });
+    }
+    // Druckregeln in die A4-Vorschau spiegeln: Aus jeder Regel im @media print
+    // wird dieselbe Regel unter body.a4-preview. So zeigt (und misst) die
+    // Vorschau genau das Druckbild, ohne zweiten gepflegten CSS-Block.
+    // Topbar, Dialoge und Toast bleiben am Bildschirm bedienbar. Die Regeln
+    // stehen vor dem Haupt-Stylesheet: eigene body.a4-preview-Regeln
+    // (Blattrand, Trennstriche) gewinnen bei gleicher Spezifität.
+    function a4DruckSpiegeln() {
+      if (document.getElementById('a4-druck-spiegel')) return;
+      const regeln = [];
+      const sammeln = liste => {
+        for (const r of liste) {
+          if (r.type !== CSSRule.STYLE_RULE) continue;
+          const sel = r.selectorText.split(',').map(s => s.trim())
+            .filter(s => s && !/topbar|modal|#toast|a4-preview|^html\b/.test(s))
+            .map(s => /^body\b/.test(s) ? 'body.a4-preview' + s.slice(4) : 'body.a4-preview ' + s)
+            .join(', ');
+          if (sel) regeln.push(`${sel} { ${r.style.cssText} }`);
+        }
+      };
+      for (const blatt of document.styleSheets) {
+        let liste; try { liste = blatt.cssRules; } catch (e) { continue; }
+        for (const r of liste) {
+          if (r.type === CSSRule.MEDIA_RULE && /\bprint\b/.test(r.media.mediaText)
+              && !/\bscreen\b/.test(r.media.mediaText)) sammeln(r.cssRules);
+        }
+      }
+      const st = document.createElement('style');
+      st.id = 'a4-druck-spiegel';
+      st.textContent = regeln.join('\n');
+      document.head.prepend(st);
+    }
+
+    window.a4Pruefen = a4Pruefen;
+    if (document.body.dataset.a4 === 'blaetter') {
+      a4DruckSpiegeln();
+      // Nach Aufdecken von Lösungen, Schriften und Bildern neu messen
+      const neuMessen = () => requestAnimationFrame(() => a4Pruefen());
+      document.addEventListener('click', neuMessen);
+      window.addEventListener('load', neuMessen);
+      if (document.fonts) document.fonts.ready.then(neuMessen);
     }
 
     // --- Topbar-Aktionen ------------------------------------------------

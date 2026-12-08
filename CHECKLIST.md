@@ -55,7 +55,8 @@ Vor dem Hochladen jeden Onepager einmal durchgehen. Abgeleitet aus den
 ## 5. Druck / A4 (ADR-0007, ADR-0023)
 
 - [ ] **A4-Vorschau auf Bildschirm** geprüft: URL um `?layout=a4` ergänzen oder Topbar-Button „A4-Vorschau" klicken
-- [ ] Seitenumbrüche durch `.page-break-hint` bewusst gesetzt — keine wichtigen Inhalte zerschnitten
+- [ ] Seitenumbrüche durch `.page-break-hint` bewusst gesetzt — keine wichtigen Inhalte zerschnitten (ohne A4-Blätter)
+- [ ] **A4-Blätter** (ADR-0040, nur wenn `data-a4="blaetter"`): `python tools/a4_pruefen.py <datei>` meldet „Alles ok.“ – jedes Blatt passt, Druck hat so viele Seiten wie Blätter; je Blatt möglichst ≥ 10 mm frei; kein `.page-break-hint`
 - [ ] Aufgaben-Karten passen jeweils auf eine Seite (sonst aufteilen)
 - [ ] Tabellen, Boxen, Quiz-Fragen werden nicht zwischen zwei Seiten getrennt
 - [ ] Keine Überschriften am Seitenende getrennt vom Folgeabschnitt

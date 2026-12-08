@@ -7,6 +7,8 @@
 
 > **Amendment (2026-05-28):** Der ursprüngliche Splitting-Algorithmus orientierte sich an manuellen `.page-break-hint`-Markern und zerteilte zu lange Abschnitte stur in 297-mm-Stücke. In der Praxis erzeugte das schlechte Umbrüche: Karten wurden mitten durchgeschnitten und Marker hinterließen halbleere Seiten. Der Algorithmus wurde durch eine **block-bewusste Paginierung** ersetzt (siehe „Export-Mechanik" unten). Die Marker sind für den PDF-Export nicht mehr nötig; sie steuern weiterhin nur den nativen Druck ([ADR-0023](0023-a4-druck-und-preview.md)).
 
+> **Amendment (2026-12-08):** Mit A4-Blättern ([ADR-0040](0040-a4-blaetter.md)) schneidet der Export an den Blattgrenzen, jedes Blatt wird eine Seite (Rand 18 mm wie im Druck). Nur ein zu volles Blatt wird blockweise verteilt.
+
 ## Kontext
 
 Browser-natives Drucken (`Strg/Cmd + P` → „Als PDF speichern") funktioniert mit dem überarbeiteten Druck-CSS ([ADR-0023](0023-a4-druck-und-preview.md)) inzwischen ordentlich. Es bleibt aber ein Pferdefuß:

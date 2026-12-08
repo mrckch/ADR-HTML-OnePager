@@ -1,0 +1,2186 @@
+<!DOCTYPE html>
+<!--
+  Boilerplate v3.0 für HTML-Onepager im Unterricht (Design-System v4 „Schule“, ADR-0038).
+  Setzt um: ADR-0001 bis 0007, ADR-0009 bis 0013, ADR-0015, ADR-0017, ADR-0018, ADR-0022,
+  ADR-0036 (Apple-Leitlinien: iPad zuerst, iPhone danach)
+  (ADR-0008 ist durch ADR-0022 ersetzt.)
+
+  Anpassen:
+    1. <html lang="..."> ggf. ändern
+    2. <title> und <h1> in der Page-Header anpassen
+    3. ONEPAGER_SLUG im Script-Block setzen (eindeutig pro Onepager!)
+    4. UE-Label / Untertitel anpassen (Fach, Klasse, Einheit)
+    5. Lernziele in <ul> eintragen
+    6. Aufgaben-Karten kopieren und füllen
+    7. Pro Aufgabe: data-task-id eindeutig, Eingabefelder mit data-state
+    8. Numerische Antworten: data-expected="…" data-tolerance="…" optional
+    9. Quiz-Antworten: In Konsole `quizHash("b")` aufrufen → Hex-String in data-answer-hash kopieren
+   10. Vor Veröffentlichung CHECKLIST.md durchgehen
+
+  Lehrer-URL für Druck mit Lösungen: ?solutions=1
+  A4-Blätter (optional, ADR-0040): <body data-a4="blaetter"> und den Inhalt von
+  .content in <section class="a4-blatt"> je Seite teilen; prüfen mit
+  tools/a4_pruefen.py. Nicht mit .page-break-hint mischen.
+-->
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Prozentrechnung – Arbeitsblatt (A4-Blätter)</title>
+  <style>
+    /* ===================================================================
+       ADR-0022 — Design-Tokens
+       =================================================================== */
+    :root {
+      color-scheme: light dark;
+      /* ADR-0038 Design-System v4 „Schule“: Schulblau der St.-Ursula-Realschule, helle Grautöne,
+         flach (keine Schatten, kleine Radien), eine Schrift. Die alten Namen bleiben, damit
+         Profile, Bausteine und Beispiele weiter passen: --navy = Überschriften, --gold = Akzent. */
+      --brand:       #2460AE;   /* Schulblau (Logo, rs-stursula.de) – 6,3:1 auf Weiß */
+      --brand-dark:  #02408C;
+      --brand-wash:  #EDF2FA;
+      --navy:        #1F2933;   /* Überschriften: fast Schwarz, kein Navy mehr */
+      --navy-bg:     #2460AE;   /* Vollflächen (Hauptknopf) = Schulblau */
+      --navy-soft:   #4B5563;
+      --gold:        #2460AE;   /* Akzentlinien, Fokus, Nummern = Schulblau statt Gold */
+      --blue:        #2460AE;
+      --green:       #1E7A4C;
+      --red:         #B42318;
+
+      --bg:          #F5F6F8;
+      --bg-page:     #FFFFFF;
+      --bg-elevated: #F8F9FA;
+      --bg-info:     #EDF2FA;
+      --bg-answer:   #FFFFFF;
+      --bg-code:     #0D1117;
+      --bg-bar:      #FFFFFF;   /* Topbar */
+      --bg-head:     #F5F6F8;   /* Kopf der Seite */
+
+      --fg:          #1F2933;
+      --fg-muted:    #4B5563;
+      --fg-soft:     #6B7280;
+
+      --border:      #DCE0E5;
+      --border-soft: #ECEEF1;
+
+      --font-serif:  var(--font-sans);   /* v4: keine Serifenschrift mehr */
+      --font-sans:   -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                     "Helvetica Neue", Arial, sans-serif,
+                     "Apple Color Emoji", "Segoe UI Emoji";
+      --font-mono:   ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+                     "Liberation Mono", monospace;
+
+      /* ADR-0036: Skala nach den iOS-Textstilen, relativ zur Grundschrift (1rem = 17 px
+         am iPad in Standardgröße, folgt der dort eingestellten Textgröße). Druck: eigene pt-Werte. */
+      --fs-base: 1rem;      /* Body 17 */
+      --fs-sm:   .882rem;   /* Subhead 15 */
+      --fs-xs:   .765rem;   /* Footnote 13 — kleinste Stufe, nichts darunter */
+      --fs-lg:   1.176rem;  /* Title 3 20 */
+      --fs-h3:   1.176rem;  /* Title 3 20 */
+      --fs-h2:   1.294rem;  /* Title 2 22 */
+      --fs-h1:   clamp(1.647rem, 1.2rem + 2vw, 2rem); /* Title 1 28 bis Large Title 34 */
+      --fs-input: max(1rem, 16px); /* unter 16 px zoomt Safari auf dem iPhone ins Feld */
+      --tap: 44px;          /* Mindest-Tippfläche 44 × 44 */
+      --lh-body: 1.65; --lh-heading: 1.25;
+
+      --space-1: 4px;  --space-2: 8px;  --space-3: 12px;
+      --space-4: 16px; --space-5: 20px; --space-6: 24px;
+      --space-8: 32px; --space-10: 40px;
+
+      --radius-sm: 2px; --radius-md: 3px; --radius-lg: 4px;   /* v4: eckiger */
+      --shadow-sm: none;
+      --shadow-md: none;                                         /* v4: flach */
+      --shadow-lg: 0 8px 32px rgba(0,0,0,.16);                   /* nur Dialoge */
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --brand: #7AA7E6; --brand-dark: #A9C6F0; --brand-wash: #1E2A3B;
+        --navy: #E8EAED; --navy-bg: #2F6BBE; --navy-soft: #C3C9D2; --gold: #7AA7E6;
+        --blue: #7AA7E6; --green: #5DBA85;     --red:  #F0928A;
+        --bg: #17191C; --bg-page: #1F2226; --bg-elevated: #262A2F;
+        --bg-info: #1E2A3B; --bg-answer: #1F2226; --bg-bar: #1F2226; --bg-head: #262A2F;
+        --fg: #E8EAED; --fg-muted: #B8BEC6; --fg-soft: #9CA3AE;
+        --border: #3D434B; --border-soft: #2C3036;
+      }
+    }
+    /* ADR-0036: „Kontrast erhöhen“ am iPad → kräftigere Fassung beider Modi */
+    @media (prefers-contrast: more) {
+      :root { --fg-muted: #30353C; --fg-soft: #4B5563; --navy-soft: #1F2933;
+              --border: #7D8590; --blue: #02408C; --brand: #02408C; --gold: #02408C;
+              --green: #0F5033; --red: #8A1C12; }
+    }
+    @media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+      :root { --fg: #ffffff; --fg-muted: #D6DAE0; --fg-soft: #C4CBD8; --navy: #ffffff;
+              --navy-soft: #D0D9EF; --border: #8A8A8A; --blue: #A9C6F0; --brand: #A9C6F0;
+              --gold: #A9C6F0; --green: #8BD6AB; --red: #F5B0A8; }
+    }
+
+    /* ===================================================================
+       Reset / Base
+       =================================================================== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; font-size: 106.25%; /* 17 px */ }
+    /* ADR-0036: Dynamic Type — nur iPad/iPhone (macOS-Safari liefert hier 13 px) */
+    @supports (-webkit-touch-callout: none) {
+      html { font: -apple-system-body; }
+    }
+    body {
+      margin: 0;
+      padding-top:    env(safe-area-inset-top, 0);
+      padding-left:   env(safe-area-inset-left, 0);
+      padding-right:  env(safe-area-inset-right, 0);
+      padding-bottom: env(safe-area-inset-bottom, 0);
+      font-family: var(--font-sans);
+      font-size:   var(--fs-base);
+      line-height: var(--lh-body);
+      color: var(--fg); background: var(--bg);
+    }
+    h1, h2, h3 {
+      font-family: var(--font-sans); font-weight: 650;
+      line-height: var(--lh-heading); color: var(--navy);
+      margin: var(--space-6) 0 var(--space-3);
+    }
+    h1 { font-size: var(--fs-h1); margin-top: 0; }
+    h2 { font-size: var(--fs-h2); border-bottom: 1px solid var(--border); padding-bottom: var(--space-2); }
+    h3 { font-size: var(--fs-h3); }
+    p { margin: 0 0 var(--space-3); }
+    p:last-child { margin-bottom: 0; }
+    img, svg { max-width: 100%; height: auto; }
+    code, .code { font-family: var(--font-mono); }
+    code { background: var(--bg-elevated); padding: 1px 6px; border-radius: var(--radius-sm); }
+    a { color: var(--blue); }
+
+    *:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: var(--radius-sm); }
+    /* ADR-0036: Tippen gibt sofort Rückmeldung; Hover-Effekte nur mit Maus/Trackpad */
+    button, .btn, [role="button"], .quiz-option, .check { -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation; }
+    button:active, .btn:active { filter: brightness(.9); transform: scale(.98); }
+    @media (hover: none) { button:hover, .btn:hover { transform: none !important; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+    .visually-hidden {
+      position: absolute !important;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0,0,0,0);
+      white-space: nowrap; border: 0;
+    }
+
+    /* ===================================================================
+       ADR-0005 + ADR-0017 — Topbar mit Save-Status und Fortschritt (ADR-0012)
+       =================================================================== */
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--bg-bar); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-2) var(--space-5);
+      min-height: 56px;
+      flex-wrap: wrap;
+    }
+    .topbar__brand { display: flex; align-items: center; gap: var(--space-3);
+                     flex: 1 1 auto; min-width: 0; flex-wrap: wrap; }
+    .topbar__title { color: var(--brand); font-size: var(--fs-sm); font-weight: 700;
+                     letter-spacing: 0.06em; text-transform: uppercase;
+                     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .save-status { display: flex; align-items: center; gap: var(--space-2);
+                   font-size: var(--fs-xs); color: var(--fg-soft); font-style: italic; }
+    .save-dot { width: 8px; height: 8px; border-radius: 50%;
+                background: var(--green); transition: background .25s; }
+    .save-dot.dirty { background: #B7791F; }
+
+    /* ADR-0012 — Fortschrittsbalken im Topbar */
+    .progress { display: flex; align-items: center; gap: var(--space-2);
+                font-size: var(--fs-xs); color: var(--fg-soft); }
+    .progress__bar { width: 80px; height: 6px;
+                     background: var(--border-soft);
+                     border-radius: 0; overflow: hidden; }
+    .progress__fill { display: block; height: 100%; width: 0%;
+                      background: var(--brand);
+                      transition: width .4s; }
+
+    .topbar nav { display: flex; gap: var(--space-2); flex-shrink: 0; }
+    .tb-btn {
+      display: inline-flex; align-items: center; gap: var(--space-2);
+      min-height: var(--tap); min-width: var(--tap); padding: 0 var(--space-4);
+      border-radius: var(--radius-md); border: 1px solid var(--border);
+      background: var(--bg-page); color: var(--fg);
+      font: inherit; font-size: var(--fs-sm); font-weight: 600;
+      cursor: pointer; transition: background .18s, transform .18s;
+    }
+    @media (hover: hover) { .tb-btn:hover { border-color: var(--brand); color: var(--brand); } }
+    .tb-btn--reset { background: transparent; color: var(--fg-muted); font-weight: 500; }
+    @media (hover: hover) { .tb-btn--reset:hover { color: var(--red); border-color: var(--red); } }
+    @media (max-width: 600px) { .tb-btn .label { display: none; } }
+    /* Handy hochkant: Leiste in einer Zeile (≈ 52 px statt drei Zeilen) */
+    @media (max-width: 600px) {
+      .topbar { flex-wrap: nowrap; gap: var(--space-2); min-height: 0;
+                padding: 4px var(--space-3); }
+      .topbar__brand { flex-wrap: nowrap; gap: var(--space-2); }
+      .topbar__title { flex: 0 1 auto; min-width: 0; font-size: var(--fs-xs); letter-spacing: .04em; }
+      .save-status { gap: 0; }                          /* nur der Punkt; Text bleibt für Vorleser */
+      .save-status > :not(.save-dot) { position: absolute; width: 1px; height: 1px;
+                                       overflow: hidden; clip: rect(0 0 0 0); }
+      .progress { flex-shrink: 0; }
+      .progress__bar { display: none; }                  /* Zahl reicht */
+      .topbar nav { gap: 4px; }
+      .tb-btn { padding: 0; justify-content: center; width: var(--tap); }
+      .tb-btn > [aria-hidden="true"] { font-size: 1.1rem; }
+    }
+
+    /* ===================================================================
+       Page-Container und Header
+       =================================================================== */
+    .page {
+      max-width: 860px; margin: var(--space-8) auto var(--space-10);
+      background: var(--bg-page); border-radius: var(--radius-lg);
+      border: 1px solid var(--border); overflow: hidden;
+    }
+    @media (max-width: 720px) {
+      .page { margin: 0; border-radius: 0; border: 0; }
+    }
+    .page-header { background: var(--bg-head);
+                   padding: var(--space-6) var(--space-8) var(--space-5);
+                   border-bottom: 3px solid var(--brand); color: var(--fg); }
+    .page-header h1 { color: var(--navy); margin: 0 0 var(--space-3); }
+    .ue-label { display: block; font-size: var(--fs-xs);
+                letter-spacing: 0.18em; text-transform: uppercase;
+                color: var(--brand); margin-bottom: var(--space-1); font-weight: 600; }
+
+    .meta-row { display: flex; flex-wrap: wrap; gap: var(--space-6); margin-top: var(--space-3); }
+    .meta-field { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+    .meta-field label { font-size: var(--fs-xs); color: var(--fg-muted);
+                        font-weight: 600; letter-spacing: 0.05em;
+                        text-transform: uppercase; white-space: nowrap; }
+    .meta-field input { background: transparent; border: 0;
+                        border-bottom: 1px solid var(--border);
+                        color: var(--fg); font: inherit; font-size: var(--fs-input);
+                        padding: 2px var(--space-2); min-width: 0; min-height: var(--tap);
+                        outline: none; }
+    .meta-field input:focus { border-bottom-color: var(--brand); }
+
+    .content { padding: var(--space-6) var(--space-8) var(--space-8); }
+    @media (max-width: 600px) {
+      .page-header { padding: var(--space-5) var(--space-4) var(--space-4); }
+      .content     { padding: var(--space-5) var(--space-4) var(--space-6); }
+    }
+    .prose { max-width: 65ch; }
+    @media (max-width: 600px) {                          /* Handy: Kopf kompakt */
+      .page-header { padding: var(--space-4) var(--space-4) var(--space-3); }
+      .page-header h1 { margin-bottom: var(--space-2); }
+      .meta-row { gap: var(--space-2) var(--space-4); margin-top: var(--space-2); }
+      .meta-field input { width: 9em; }
+    }
+
+    /* ===================================================================
+       ADR-0015 — Inhalts-Boxen
+       =================================================================== */
+    .box { border: 1px solid var(--border-soft); border-left-width: 4px;
+           border-radius: 0 var(--radius-md) var(--radius-md) 0;
+           padding: var(--space-3) var(--space-5); margin: var(--space-4) 0; }
+    .box-title { display: block; font-size: var(--fs-sm); font-weight: 700;
+                 letter-spacing: 0.05em; text-transform: uppercase;
+                 margin-bottom: var(--space-2); }
+    .box ul, .box ol { margin: 0; padding-left: 1.2em; }
+    .lernziel { background: var(--bg-info); border-left-color: var(--blue); }
+    .code-hinweis { background: rgba(127,127,127,.12); border-left-color: var(--fg-muted); font-size: var(--fs-sm); color: var(--fg); }
+    @media print { .code-hinweis { display: none; } }
+    .lernziel .box-title { color: var(--blue); }
+    .merke    { background: var(--bg-elevated); border-left-color: var(--brand); }
+    .merke    .box-title { color: var(--navy); }
+    .info     { background: var(--bg-info); border-left-color: var(--blue); }
+    .info     .box-title { color: var(--blue); }
+    .tipp     { background: #F1F8F4; border-left-color: var(--green); }
+    .tipp     .box-title { color: var(--green); }
+    .warn     { background: #FDF2F1; border-left-color: var(--red); }
+    .warn     .box-title { color: var(--red); }
+    @media (prefers-color-scheme: dark) {
+      .merke { background: var(--bg-elevated); }
+      .tipp  { background: #16251C; }
+      .warn  { background: #2B1A18; }
+    }
+
+    /* ===================================================================
+       ADR-0018 — Aufgaben-Karten + ADR-0012 Status-Punkt
+       =================================================================== */
+    .aufgabe { border: 1px solid var(--border); border-top: 3px solid var(--brand);
+               border-radius: 0 0 var(--radius-md) var(--radius-md);
+               margin: var(--space-6) 0; background: var(--bg-page);
+               overflow: hidden; break-inside: avoid; page-break-inside: avoid; }
+    .aufgabe__header { display: flex; align-items: center; gap: var(--space-3);
+                       padding: var(--space-3) var(--space-5);
+                       background: var(--bg-elevated);
+                       border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .aufgabe__nr { background: var(--brand); color: #fff;
+                   font-weight: 700; font-size: var(--fs-sm); letter-spacing: 0.02em;
+                   padding: 2px var(--space-3); border-radius: var(--radius-sm); white-space: nowrap; }
+    @media (prefers-color-scheme: dark) { .aufgabe__nr { background: #2F6BBE; } }
+    .aufgabe__titel { margin: 0; font-family: var(--font-sans);
+                      font-size: var(--fs-h3); color: var(--navy);
+                      font-weight: 650; line-height: 1.3; border: 0; padding: 0; }
+    .aufgabe__status { width: 12px; height: 12px; border-radius: 50%;
+                       border: 2px solid var(--border); margin-left: auto;
+                       background: transparent; transition: background .25s, border-color .25s; }
+    .aufgabe__status[data-status="filled"] { background: var(--green); border-color: var(--green); }
+    .aufgabe__body { padding: var(--space-5); }
+    .aufgabe__body > :first-child { margin-top: 0; }
+    .aufgabe__body > :last-child  { margin-bottom: 0; }
+
+    /* ===================================================================
+       Formularelemente
+       =================================================================== */
+    label { display: block; font-weight: 600; margin-bottom: var(--space-1); color: var(--navy-soft); }
+    input[type="text"], input[type="number"], textarea {
+      width: 100%; font: inherit; font-size: var(--fs-input); color: var(--fg);
+      background: var(--bg-answer);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: var(--space-2) var(--space-3); min-height: 44px; outline: none;
+    }
+    input[type="text"]:focus, input[type="number"]:focus, textarea:focus {
+      border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand);
+    }
+    textarea { min-height: 6.5em; resize: vertical; line-height: 1.6; } /* Platz für Scribble */
+    ::placeholder { color: var(--fg-muted); opacity: .8; }
+    .field { margin-bottom: var(--space-3); }
+    .hint  { font-size: var(--fs-sm); color: var(--fg-muted); margin-top: var(--space-1); }
+    .check { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 0;
+             min-height: var(--tap); position: relative; }
+    .check input[type="checkbox"] { width: 24px; height: 24px; accent-color: var(--green);
+                                    margin: 0; flex-shrink: 0; }
+    .check label { font-weight: 400; margin: 0; color: var(--fg); flex: 1; cursor: pointer;
+                   min-height: var(--tap); display: flex; align-items: center; }
+
+    /* ===================================================================
+       ADR-0011 — Selbst-Korrektur-Feedback
+       =================================================================== */
+    .feedback {
+      display: inline-block;
+      margin-top: var(--space-1);
+      font-size: var(--fs-sm);
+      padding: 2px var(--space-2);
+      border-radius: var(--radius-sm);
+      min-height: 1.4em;
+    }
+    .feedback.is-ok   { color: var(--green); background: rgba(26,107,69,.08); }
+    .feedback.is-nope { color: var(--navy-soft); background: rgba(232,168,56,.10); }
+    .feedback-link {
+      background: none; border: 0; padding: 0; margin-left: var(--space-2);
+      color: var(--blue); text-decoration: underline; cursor: pointer; font: inherit;
+    }
+
+    /* ===================================================================
+       ADR-0010 — Lösungs-Hürde (Tipp + Lösung)
+       =================================================================== */
+    .reveal-actions {
+      display: flex; gap: var(--space-3); margin-top: var(--space-3); flex-wrap: wrap;
+    }
+    .reveal-btn {
+      display: inline-flex; align-items: center; gap: var(--space-2);
+      min-height: var(--tap); padding: 0 var(--space-4);
+      border: 1px solid var(--border);
+      background: var(--bg-page); color: var(--navy-soft);
+      border-radius: var(--radius-md); font: inherit; font-size: var(--fs-sm);
+      cursor: pointer;
+    }
+    @media (hover: hover) { .reveal-btn:hover { background: var(--bg-elevated); } }
+    /* ADR-0038/Apple: Rot nur für Löschen/Zurücksetzen und „falsch“ – die Lösung ist kein Löschen.
+       Ein Hauptknopf je Bereich (gefüllt, Schulblau), alle anderen gleich groß mit Rahmen. */
+    .reveal-btn--solution { color: var(--navy-soft); }
+
+    .hint-content, .solution-content {
+      margin-top: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-md);
+      border-left: 3px solid var(--gold);
+      background: var(--bg-elevated);
+      font-size: var(--fs-base);
+    }
+    .solution-content { border-left-color: var(--green); background: var(--bg-elevated); }
+    .solution-content strong { color: var(--navy); }
+
+    /* ===================================================================
+       ADR-0013 — Quiz
+       =================================================================== */
+    .quiz-frage {
+      border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: var(--space-3) var(--space-5);
+      margin: var(--space-4) 0;
+      background: var(--bg-page);
+    }
+    .quiz-frage > p:first-child { font-weight: 600; color: var(--navy); margin-bottom: var(--space-2); }
+    .quiz-option {
+      display: flex; align-items: center; gap: var(--space-3);
+      padding: 0 var(--space-2); margin: var(--space-1) 0;
+      border-radius: var(--radius-sm); cursor: pointer; min-height: var(--tap);
+    }
+    @media (hover: hover) { .quiz-option:hover { background: var(--bg-info); } }
+    .quiz-option:has(input:checked) { background: var(--bg-info); }
+    .quiz-option input[type="radio"] { width: 24px; height: 24px; margin: 0;
+                                       accent-color: var(--blue); flex-shrink: 0; }
+    /* Die ganze Zeile ist die Tippfläche (Label füllt sie aus) */
+    .quiz-option label { margin: 0; font-weight: 400; flex: 1; cursor: pointer; color: var(--fg);
+                         min-height: var(--tap); display: flex; align-items: center; }
+    .quiz-frage.quiz-wrong { border-color: var(--red); }
+    .quiz-frage.quiz-correct { border-color: var(--green); background: #F0F8F2; }
+    @media (prefers-color-scheme: dark) {
+      .quiz-frage.quiz-correct { background: #14241a; }
+    }
+    .quiz-feedback { font-size: var(--fs-sm); color: var(--fg-muted);
+                     margin-top: var(--space-2); padding-top: var(--space-2);
+                     border-top: 1px solid var(--border-soft); }
+
+    /* ===================================================================
+       ADR-0012 — Sektion-Abschluss-Marker
+       =================================================================== */
+    .abschnitt-fertig {
+      text-align: center;
+      background: var(--bg-info);
+      border: 1px solid var(--gold);
+      border-radius: var(--radius-md);
+      padding: var(--space-3) var(--space-5);
+      font-weight: 600; color: var(--navy);
+      margin: var(--space-5) 0;
+      opacity: 0; transform: translateY(-4px);
+      transition: opacity .4s, transform .4s;
+    }
+    .abschnitt-fertig.show { opacity: 1; transform: translateY(0); }
+    @media (prefers-reduced-motion: reduce) {
+      .abschnitt-fertig { transition: none; transform: none; }
+    }
+
+    /* ===================================================================
+       ADR-0004 — Modals (Reset + Solution-Confirm)
+       =================================================================== */
+    .modal[hidden] { display: none; }
+    .modal {
+      position: fixed; inset: 0; z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      padding: var(--space-4); background: rgba(0,0,0,.55);
+    }
+    .modal__panel {
+      background: var(--bg-page); color: var(--fg);
+      border-radius: var(--radius-lg); border-top: 3px solid var(--brand);
+      max-width: 480px; width: 100%; max-height: calc(100dvh - 2 * var(--space-4)); overflow: auto;
+      padding: var(--space-6); box-shadow: var(--shadow-lg);
+    }
+    .modal__panel h2 { margin-top: 0; border: 0; padding: 0; }
+    /* ADR-0036: Ebene über der Seite ist im Dunkeln heller (elevated) */
+    @media (prefers-color-scheme: dark) { .modal__panel { background: var(--bg-elevated); } }
+    .modal__actions { display: flex; gap: var(--space-3); justify-content: flex-end;
+                      margin-top: var(--space-6); flex-wrap: wrap; }
+    .btn { min-height: 44px; padding: 0 var(--space-5);
+           border-radius: var(--radius-md); border: 1px solid var(--border);
+           background: var(--bg-page); color: var(--fg);
+           font: inherit; font-weight: 600; cursor: pointer; }
+    .btn--primary { background: var(--navy-bg); color: #fff; border-color: var(--navy-bg); }
+    .btn--danger  { background: var(--bg-page); color: var(--red); border-color: var(--red); }
+
+    /* ===================================================================
+       ADR-0017 — Toast
+       =================================================================== */
+    #toast {
+      position: fixed; bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+      right: calc(var(--space-6) + env(safe-area-inset-right, 0px));
+      background: #1F2933; color: #fff;
+      padding: var(--space-3) var(--space-5);
+      border-radius: var(--radius-md);
+      border-left: 4px solid var(--brand);
+      box-shadow: var(--shadow-lg);
+      font-size: var(--fs-sm); max-width: 320px;
+      opacity: 0; transform: translateY(10px);
+      transition: opacity .25s, transform .25s;
+      pointer-events: none; z-index: 9999;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    #toast.toast--error { border-left-color: var(--red); }
+
+    /* ===================================================================
+       ADR-0019 — Canvas-Stift-Modul (OPTIONAL)
+       Entferne diesen Block UND den canvas-bezogenen JS-Block, wenn dein
+       Onepager keine Stift-Eingabe braucht.
+       =================================================================== */
+    .canvas-wrap { margin: var(--space-3) 0; }
+    .canvas-tools {
+      display: flex; flex-wrap: wrap; gap: var(--space-2);
+      padding: var(--space-2);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-bottom: 0;
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+      align-items: center;
+    }
+    .canvas-tool, .canvas-clear, .canvas-size, .canvas-color, .canvas-undo, .canvas-redo {
+      min-height: var(--tap); min-width: var(--tap); padding: var(--space-1) var(--space-3);
+      border: 1px solid var(--border);
+      background: var(--bg-page); color: var(--fg);
+      border-radius: var(--radius-sm);
+      cursor: pointer; font: inherit; font-size: var(--fs-sm);
+    }
+    .canvas-tool[aria-pressed="true"],
+    .canvas-size[aria-pressed="true"] {
+      background: var(--navy-bg); color: #fff; border-color: var(--navy-bg);
+    }
+    /* Farbpunkt sichtbar 28 px, Tippfläche 44 px (Innenabstand, Hintergrund nur im Inhalt) */
+    .canvas-color {
+      width: var(--tap); height: var(--tap); padding: 6px;
+      border-radius: 50%; border: 2px solid transparent; background-clip: content-box !important;
+    }
+    .canvas-color[aria-pressed="true"] { border-color: var(--gold); }
+    .canvas-undo:disabled, .canvas-redo:disabled { opacity: .4; cursor: default; }
+    .canvas-colors, .canvas-sizes { display: flex; gap: var(--space-1); align-items: center; }
+    .canvas-clear { color: var(--red); border-color: var(--red); margin-left: auto; }
+
+    .canvas-wrap canvas {
+      display: block; width: 100%; max-width: 100%;
+      border: 1px solid var(--border); border-top: 0;
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+      touch-action: none;
+      cursor: crosshair;
+      background: #fff;
+    }
+    /* Hintergrund-Pattern */
+    .canvas-wrap canvas[data-background="lineatur"] {
+      background-image: repeating-linear-gradient(
+        transparent, transparent 23px, var(--border-soft) 23px, var(--border-soft) 24px);
+    }
+    .canvas-wrap canvas[data-background="karo-5mm"] {
+      background-image:
+        linear-gradient(to right,  var(--border-soft) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--border-soft) 1px, transparent 1px);
+      background-size: 18.9px 18.9px;
+    }
+    .canvas-wrap canvas[data-background="punkt-raster"] {
+      background-image: radial-gradient(var(--border) 1px, transparent 1.5px);
+      background-size: 16px 16px;
+    }
+
+    @media print {
+      .canvas-tools { display: none !important; }
+      .canvas-wrap canvas { border: 0.5pt solid #000; border-radius: 0; }
+    }
+    body.a4-preview .canvas-tools { display: none; }
+    body.a4-preview .canvas-wrap canvas { border: 0.5pt solid #000; border-radius: 0; }
+    /* ===================================================================
+       /Canvas-Stift-Modul
+       =================================================================== */
+
+    /* ===================================================================
+       Seitenumbruch-Hinweis
+       =================================================================== */
+    .page-break-hint { border: 0; border-top: 2px dashed var(--border);
+                       margin: var(--space-8) 0 var(--space-5);
+                       position: relative; height: 0; }
+    .page-break-hint::after {
+      content: 'Seitenumbruch beim Drucken';
+      position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+      background: var(--bg-page); color: var(--fg-muted);
+      font-size: var(--fs-xs); padding: 0 var(--space-3);
+    }
+
+    /* ===================================================================
+       ADR-0023 — A4-Druck-Layout
+       Wird identisch im @media print (echter Druck) UND in body.a4-preview
+       (Bildschirm-Vorschau) verwendet. Zwei separate Selektor-Blöcke, weil
+       Media-Queries und Klassen-Selektoren nicht kombinierbar sind. Beim
+       Ändern: BEIDE Blöcke pflegen.
+       =================================================================== */
+
+    /* --- 1. ECHTER DRUCK ----------------------------------------------- */
+    @media print {
+      @page { size: A4 portrait; margin: 18mm; }
+
+      html, body { background: #fff; }
+      body {
+        color: #000;
+        font-size: 10.5pt;
+        line-height: 1.4;
+        orphans: 3; widows: 3;
+      }
+
+      /* Bildschirm-Chrome ausblenden */
+      .topbar, .modal, #toast, .no-print,
+      .reveal-actions, .feedback, .save-status, .progress { display: none !important; }
+
+      .page {
+        max-width: 100%; width: 100%;
+        margin: 0; padding: 0;
+        border-radius: 0; box-shadow: none;
+        background: #fff; overflow: visible;
+      }
+
+      .page-header {
+        background: #fff; color: #000;
+        border-bottom: 1.5pt solid #000;
+        padding: 0 0 6pt; margin-bottom: 10pt;
+      }
+      .page-header h1 { color: #000; font-size: 18pt; margin: 0 0 4pt; }
+      .ue-label { color: #000; font-size: 8pt; letter-spacing: 0.12em; }
+      .meta-field { gap: 4pt; }
+      .meta-field label { color: #000; font-size: 8pt; }
+      .meta-field input { color: #000; border-bottom-color: #000;
+                          font-size: 10pt; min-height: 0; padding: 1pt 2pt; }
+
+      .content { padding: 0; }
+      .prose { max-width: none; }
+
+      h1 { font-size: 18pt; color: #000; }
+      h2 { font-size: 14pt; color: #000;
+           border-bottom: 1pt solid #000;
+           padding-bottom: 3pt; margin-top: 14pt; }
+      h3 { font-size: 12pt; color: #000; }
+      p, li { font-size: 10.5pt; }
+
+      h1, h2, h3 { break-after: avoid; page-break-after: avoid; }
+      .aufgabe, .box, .quiz-frage, figure, table, .field,
+      .hint-content, .solution-content {
+        break-inside: avoid; page-break-inside: avoid;
+      }
+
+      /* Boxen — alle monochrom */
+      .box { background: #fff; border: 0.5pt solid #000;
+             border-left: 2pt solid #000; padding: 5pt 9pt;
+             margin: 8pt 0; border-radius: 0; }
+      .box-title { color: #000 !important; font-size: 8pt; }
+
+      /* Aufgaben-Karten */
+      .aufgabe { border: 0.5pt solid #000; border-top: 1.5pt solid #000;
+                 margin: 10pt 0; border-radius: 0; }
+      .aufgabe__header { background: #fff; border-bottom: 0.5pt solid #000;
+                         padding: 4pt 8pt; gap: 6pt; }
+      .aufgabe__nr { background: #fff; color: #000;
+                     border: 0.5pt solid #000; font-size: 9pt;
+                     padding: 1pt 6pt; }
+      .aufgabe__titel { font-size: 11pt; color: #000; }
+      .aufgabe__status { display: none; }
+      .aufgabe__body { padding: 6pt 8pt; }
+
+      /* Quiz */
+      .quiz-frage { border: 0.5pt solid #000; padding: 6pt 9pt;
+                    margin: 6pt 0; background: #fff; border-radius: 0; }
+      .quiz-frage.quiz-correct { border-color: #000; background: #fff; }
+      .quiz-option { padding: 1pt; min-height: 0; }
+      .quiz-feedback { font-size: 9pt; }
+
+      /* Eingabefelder */
+      label { color: #000; font-size: 9pt; margin-bottom: 2pt; }
+      input[type="text"], input[type="number"], textarea {
+        background: #fff; border: 0.5pt solid #000;
+        border-left: 0.5pt solid #000; color: #000;
+        min-height: 0; padding: 2pt 4pt; border-radius: 0;
+      }
+      textarea { min-height: 40pt; }
+      .check input[type="checkbox"] { width: 11pt; height: 11pt; }
+      .hint { font-size: 9pt; color: #444; }
+
+      /* Lösungen drucken nur, wenn aufgedeckt */
+      .hint-content[hidden], .solution-content[hidden] { display: none; }
+      .hint-content, .solution-content {
+        background: #fff; border: 0.5pt solid #000;
+        border-left: 1pt solid #000;
+        padding: 4pt 8pt; margin-top: 6pt;
+        font-size: 10pt; border-radius: 0;
+      }
+
+      /* Echter Seitenumbruch */
+      .page-break-hint { break-after: page; page-break-after: always;
+                         border: 0; margin: 0; height: 0; }
+      .page-break-hint::after { display: none; }
+
+      .abschnitt-fertig { display: none; }
+
+      a[href^="http"]::after {
+        content: " (" attr(href) ")";
+        font-size: 8pt; color: #444;
+      }
+    }
+
+    /* --- 2. A4-VORSCHAU AUF BILDSCHIRM (?layout=a4 / Toggle) ----------- */
+    body.a4-preview {
+      background: #888;
+      padding: 1cm 0;
+    }
+    body.a4-preview .page {
+      width: 210mm;
+      max-width: 100%;
+      min-height: 297mm;
+      margin: 1cm auto;
+      padding: 18mm;
+      background: #fff;
+      box-shadow: 0 4px 24px rgba(0,0,0,.4);
+      border-radius: 0;
+      color: #000;
+      font-size: 10.5pt;
+      line-height: 1.4;
+    }
+    body.a4-preview .page-header {
+      background: #fff; color: #000;
+      margin: -18mm -18mm 10mm;
+      padding: 12mm 18mm 6pt;
+      border-bottom: 1.5pt solid #000;
+      border-radius: 0;
+    }
+    body.a4-preview .page-header h1 { color: #000; font-size: 18pt; }
+    body.a4-preview .ue-label { color: #000; }
+    body.a4-preview .meta-field label { color: #000; }
+    body.a4-preview .meta-field input { color: #000; border-bottom-color: #000; }
+    body.a4-preview .content { padding: 0; }
+    body.a4-preview .prose { max-width: none; }
+
+    body.a4-preview h1 { font-size: 18pt; color: #000; }
+    body.a4-preview h2 { font-size: 14pt; color: #000;
+                         border-bottom: 1pt solid #000; padding-bottom: 3pt; }
+    body.a4-preview h3 { font-size: 12pt; color: #000; }
+
+    body.a4-preview .box { background: #fff; border: 0.5pt solid #000;
+                           border-left: 2pt solid #000; border-radius: 0;
+                           padding: 5pt 9pt; }
+    body.a4-preview .box-title { color: #000 !important; }
+
+    body.a4-preview .aufgabe { border: 0.5pt solid #000;
+                               border-top: 1.5pt solid #000; border-radius: 0;
+                               background: #fff; }
+    body.a4-preview .aufgabe__header { background: #fff;
+                                       border-bottom: 0.5pt solid #000;
+                                       padding: 4pt 8pt; }
+    body.a4-preview .aufgabe__nr { background: #fff; color: #000;
+                                   border: 0.5pt solid #000; }
+    body.a4-preview .aufgabe__titel { color: #000; }
+    body.a4-preview .aufgabe__status { display: none; }
+    body.a4-preview .aufgabe__body { padding: 6pt 8pt; }
+
+    body.a4-preview .quiz-frage { border: 0.5pt solid #000;
+                                  background: #fff; border-radius: 0; }
+    body.a4-preview label { color: #000; }
+    body.a4-preview input[type="text"],
+    body.a4-preview input[type="number"],
+    body.a4-preview textarea {
+      background: #fff; border: 0.5pt solid #000;
+      border-left: 0.5pt solid #000; color: #000;
+      border-radius: 0;
+    }
+
+    body.a4-preview .hint-content,
+    body.a4-preview .solution-content {
+      background: #fff; border: 0.5pt solid #000;
+      border-left: 1pt solid #000; border-radius: 0;
+    }
+
+    body.a4-preview .page-break-hint {
+      border-top: 1px dashed #000;
+      margin: 12mm -18mm;
+      position: relative;
+    }
+    body.a4-preview .page-break-hint::after {
+      content: '↓ neue A4-Seite ↓';
+      background: #888; color: #fff;
+      font-size: var(--fs-xs);
+      padding: 2px 8px;
+    }
+
+    body.a4-preview .abschnitt-fertig,
+    body.a4-preview .reveal-actions,
+    body.a4-preview .feedback { display: none !important; }
+
+    /* In Preview: Lösungen wie im Druck — nur sichtbar wenn aufgedeckt */
+    body.a4-preview .hint-content[hidden],
+    body.a4-preview .solution-content[hidden] { display: none; }
+
+    /* Topbar-Button "A4-Vorschau" Active-State */
+    .tb-btn--preview.is-active {
+      background: var(--brand); color: #fff; border-color: var(--brand);
+    }
+    .tb-btn--preview.is-active:hover { background: var(--brand-dark); color: #fff; }
+    @media (prefers-color-scheme: dark) { .tb-btn--preview.is-active { background: #2F6BBE; } }
+    /* ===================================================================
+       ADR-0040 — A4-Blätter (optional)
+       Nur aktiv mit <body data-a4="blaetter">. Dann ist jede
+       <section class="a4-blatt"> genau eine A4-Seite: am Bildschirm ein
+       Strich mit „Seite n“, im Druck ein Seitenwechsel, im PDF-Export
+       (Snippet) eine PDF-Seite. Ohne das Attribut wirkt hier nichts.
+       Geometrie wie ADR-0023: @page-Rand 18 mm → nutzbar 174 × 261 mm.
+       =================================================================== */
+    body[data-a4="blaetter"] .content { counter-reset: a4-blatt; }
+    body[data-a4="blaetter"] .a4-blatt { counter-increment: a4-blatt;
+                                         position: relative; display: flow-root; }
+    body[data-a4="blaetter"] .a4-blatt + .a4-blatt {
+      border-top: 2px dashed var(--border);
+      margin-top: var(--space-8); padding-top: var(--space-5);
+    }
+    body[data-a4="blaetter"] .a4-blatt + .a4-blatt::before {
+      content: 'Seite ' counter(a4-blatt);
+      position: absolute; top: -0.8em; left: 50%; transform: translateX(-50%);
+      background: var(--bg-page); color: var(--fg-muted);
+      font-size: var(--fs-xs); padding: 0 var(--space-3);
+    }
+    /* Eingaben wachsen nicht: sonst schieben sie das Blatt über die Seite */
+    body[data-a4="blaetter"] textarea { resize: none; }
+
+    @media print {
+      body[data-a4="blaetter"] .a4-blatt + .a4-blatt {
+        break-before: page; page-break-before: always;
+        border: 0; margin: 0; padding: 0;
+      }
+      body[data-a4="blaetter"] .a4-blatt + .a4-blatt::before,
+      body[data-a4="blaetter"] .a4-blatt::after,
+      body[data-a4="blaetter"] .a4-grenze { display: none; }
+      body[data-a4="blaetter"] .a4-blatt { outline: 0; background: none; }
+      /* Strg+P aus der A4-Vorschau: Vorschau-Rahmen weg, sonst kommt eine Seite mehr */
+      body.a4-preview[data-a4="blaetter"] { background: #fff; padding: 0; }
+      body.a4-preview[data-a4="blaetter"] .page { width: auto; min-height: 0; margin: 0;
+                                                  padding: 0; box-shadow: none; }
+      body.a4-preview[data-a4="blaetter"] .page-header { margin: 0 0 10pt; padding: 0 0 6pt; }
+      body.a4-preview[data-a4="blaetter"] .a4-blatt + .a4-blatt { margin: 0; padding: 0; border: 0; }
+    }
+
+    /* A4-Vorschau: Strich über die ganze Blattbreite, Kopf wie im Druck */
+    body.a4-preview[data-a4="blaetter"] .page-header { margin-bottom: 10pt; }
+    body.a4-preview[data-a4="blaetter"] .a4-blatt + .a4-blatt {
+      border-top: 1px dashed #000;
+      margin: 12mm -18mm 0; padding: 12mm 18mm 0;
+    }
+    body.a4-preview[data-a4="blaetter"] .a4-blatt + .a4-blatt::before {
+      display: block; content: '↓ Seite ' counter(a4-blatt) ' ↓';
+      background: #888; color: #fff; padding: 2px 8px; top: -0.8em;
+    }
+    /* Zu volles Blatt (a4Pruefen): roter Rahmen, rote Linie am Seitenende, Hinweis – nur Bildschirm */
+    @media screen {
+      body.a4-preview[data-a4="blaetter"] .a4-blatt.ist-zu-voll {
+        outline: 2pt dashed #B3261E; outline-offset: 2mm;
+      }
+      .a4-grenze { display: none; }
+      body.a4-preview[data-a4="blaetter"] .ist-zu-voll > .a4-grenze {
+        display: block; position: absolute; z-index: 2; left: -2mm; right: -2mm;
+        top: var(--a4-grenze); border-top: 2pt solid #B3261E; pointer-events: none;
+      }
+      body.a4-preview[data-a4="blaetter"] .ist-zu-voll > .a4-grenze::after {
+        content: 'Seitenende'; position: absolute; right: 0; top: 0;
+        background: #B3261E; color: #fff; font-size: 8pt; padding: 0 4pt;
+      }
+      body.a4-preview[data-a4="blaetter"] .a4-blatt.ist-zu-voll::after {
+        display: block; content: 'Seite ' counter(a4-blatt) ' ist ' attr(data-a4-zuvoll) ' zu voll';
+        position: absolute; top: 0; right: 0;
+        background: #B3261E; color: #fff; font-size: 9pt; padding: 1pt 6pt;
+      }
+    }
+    /* ===================================================================
+       /ADR-0040 A4-Blätter
+       =================================================================== */
+  </style>
+</head>
+<body data-a4="blaetter">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar__brand">
+      <span class="topbar__title">Prozentrechnung</span>
+      <span class="save-status" role="status" aria-live="polite">
+        <span class="save-dot" id="save-dot" aria-hidden="true"></span>
+        <span id="save-label">Gespeichert</span>
+      </span>
+      <span class="progress" aria-label="Fortschritt">
+        <span class="progress__bar"><span class="progress__fill" id="progress-fill"></span></span>
+        <span class="progress__label" id="progress-label">0 / 0</span>
+      </span>
+    </div>
+    <nav aria-label="Onepager-Aktionen">
+      <button type="button" class="tb-btn tb-btn--preview" data-action="preview"
+              title="A4-Druck-Vorschau ein-/ausschalten"><span aria-hidden="true">🖨</span> <span class="label">A4-Vorschau</span></button>
+      <button type="button" class="tb-btn tb-btn--reset" data-action="reset"><span aria-hidden="true">↺</span> <span class="label">Zurücksetzen</span></button>
+      <button type="button" class="tb-btn" data-action="import" title="JSON-Datei mit Antworten laden"><span aria-hidden="true">⬆</span> <span class="label">Laden</span></button>
+      <button type="button" class="tb-btn" data-action="export" title="Antworten als JSON-Datei speichern"><span aria-hidden="true">⬇</span> <span class="label">JSON</span></button>
+      <!-- ADR-0020 — HTML-Export (optional, entfernen wenn nicht benötigt) -->
+      <button type="button" class="tb-btn" data-action="export-html" title="HTML mit eingebetteten Antworten speichern"><span aria-hidden="true">📎</span> <span class="label">HTML</span></button>
+    </nav>
+  </header>
+
+  <article class="page">
+    <header class="page-header">
+      <span class="ue-label">Mathematik · Klasse 7 · Prozentrechnung</span>
+      <h1>Prozentrechnung: Grundwert, Prozentwert, Prozentsatz</h1>
+      <div class="meta-row">
+        <div class="meta-field"><label for="meta-name">Name</label>
+          <input type="text" id="meta-name" data-state="meta-name" placeholder="Dein Name" autocomplete="off"></div>
+        <div class="meta-field"><label for="meta-klasse">Klasse</label>
+          <input type="text" id="meta-klasse" data-state="meta-klasse" placeholder="6a" style="max-width:80px" autocomplete="off"></div>
+        <div class="meta-field"><label for="meta-datum">Datum</label>
+          <input type="date" id="meta-datum" data-state="meta-datum"></div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ADR-0040: Jede section.a4-blatt ist genau eine A4-Seite -->
+      <section class="a4-blatt">
+        <div class="box lernziel">
+          <span class="box-title">✦ Was du heute lernst</span>
+          <ul>
+            <li>Grundwert, Prozentwert und Prozentsatz unterscheiden</li>
+            <li>den Prozentwert berechnen</li>
+          </ul>
+        </div>
+
+        <h2>1 Den Prozentwert berechnen</h2>
+        <div class="box merke">
+          <span class="box-title">📌 Merke</span>
+          <p>Der <strong>Grundwert G</strong> ist das Ganze (100 %). Der <strong>Prozentwert W</strong> ist
+             der Teil davon. Der <strong>Prozentsatz p %</strong> sagt, wie groß der Teil ist.</p>
+          <p><code>W = G · p : 100</code></p>
+        </div>
+
+        <article class="aufgabe" data-task-id="1">
+          <header class="aufgabe__header">
+            <span class="aufgabe__nr">Aufgabe 1</span>
+            <h3 class="aufgabe__titel">20 % von 80 €</h3>
+            <span class="aufgabe__status" data-status="empty" aria-label="leer"></span>
+          </header>
+          <div class="aufgabe__body">
+            <p>Berechne 20 % von 80 €.</p>
+            <div class="field">
+              <label for="a-1">Prozentwert W (in €)</label>
+              <input type="text" id="a-1" data-state="a-1"
+                     data-expected="16" data-tolerance="0.01"
+                     inputmode="decimal" enterkeyhint="next" placeholder="z. B. 12">
+              <span class="feedback" data-feedback-for="a-1"></span>
+            </div>
+            <div class="reveal-actions">
+              <button type="button" class="reveal-btn reveal-btn--hint" data-task-id="1">💡 Tipp anzeigen</button>
+              <button type="button" class="reveal-btn reveal-btn--solution" data-task-id="1">🔍 Lösung anzeigen</button>
+            </div>
+            <div class="hint-content" data-task-id="1" hidden>1 % von 80 € sind 0,80 €.</div>
+            <div class="solution-content" data-task-id="1" hidden><strong>Lösung:</strong> 80 € · 20 : 100 = <strong>16 €</strong>.</div>
+          </div>
+        </article>
+
+        <article class="aufgabe" data-task-id="2">
+          <header class="aufgabe__header">
+            <span class="aufgabe__nr">Aufgabe 2</span>
+            <h3 class="aufgabe__titel">15 % von 240 kg</h3>
+            <span class="aufgabe__status" data-status="empty" aria-label="leer"></span>
+          </header>
+          <div class="aufgabe__body">
+            <p>Berechne 15 % von 240 kg.</p>
+            <div class="field">
+              <label for="a-2">Prozentwert W (in kg)</label>
+              <input type="text" id="a-2" data-state="a-2"
+                     data-expected="36" data-tolerance="0.01"
+                     inputmode="decimal" enterkeyhint="next" placeholder="z. B. 12">
+              <span class="feedback" data-feedback-for="a-2"></span>
+            </div>
+            <div class="reveal-actions">
+              <button type="button" class="reveal-btn reveal-btn--hint" data-task-id="2">💡 Tipp anzeigen</button>
+              <button type="button" class="reveal-btn reveal-btn--solution" data-task-id="2">🔍 Lösung anzeigen</button>
+            </div>
+            <div class="hint-content" data-task-id="2" hidden>10 % sind 24 kg, 5 % sind die Hälfte davon.</div>
+            <div class="solution-content" data-task-id="2" hidden><strong>Lösung:</strong> 24 kg + 12 kg = <strong>36 kg</strong>.</div>
+          </div>
+        </article>
+
+        <article class="aufgabe" data-task-id="3">
+          <header class="aufgabe__header">
+            <span class="aufgabe__nr">Aufgabe 3</span>
+            <h3 class="aufgabe__titel">Grundwert oder Prozentwert?</h3>
+            <span class="aufgabe__status" data-status="empty" aria-label="leer"></span>
+          </header>
+          <div class="aufgabe__body">
+            <p>Erkläre an einem eigenen Beispiel, was der Grundwert und was der Prozentwert ist.</p>
+            <div class="field">
+              <label for="a-3">Deine Antwort</label>
+              <textarea id="a-3" data-state="a-3" rows="3" autocapitalize="sentences"></textarea>
+            </div>
+          </div>
+        </article>
+
+      </section>
+
+      <section class="a4-blatt">
+        <h2>2 Prozentsatz und Grundwert berechnen</h2>
+        <div class="box merke">
+          <span class="box-title">📌 Merke</span>
+          <p><code>p % = W : G</code> &nbsp;·&nbsp; <code>G = W : p %</code></p>
+        </div>
+
+        <article class="aufgabe" data-task-id="4">
+          <header class="aufgabe__header">
+            <span class="aufgabe__nr">Aufgabe 4</span>
+            <h3 class="aufgabe__titel">12 von 48</h3>
+            <span class="aufgabe__status" data-status="empty" aria-label="leer"></span>
+          </header>
+          <div class="aufgabe__body">
+            <p>12 von 48 Kindern einer Stufe spielen im Verein Fußball. Wie viel Prozent sind das?</p>
+            <div class="field">
+              <label for="a-4">Prozentsatz (in %)</label>
+              <input type="text" id="a-4" data-state="a-4"
+                     data-expected="25" data-tolerance="0.01"
+                     inputmode="decimal" enterkeyhint="next" placeholder="z. B. 12">
+              <span class="feedback" data-feedback-for="a-4"></span>
+            </div>
+            <div class="reveal-actions">
+              <button type="button" class="reveal-btn reveal-btn--hint" data-task-id="4">💡 Tipp anzeigen</button>
+              <button type="button" class="reveal-btn reveal-btn--solution" data-task-id="4">🔍 Lösung anzeigen</button>
+            </div>
+            <div class="hint-content" data-task-id="4" hidden>Rechne 12 : 48.</div>
+            <div class="solution-content" data-task-id="4" hidden><strong>Lösung:</strong> 12 : 48 = 0,25 = <strong>25 %</strong>.</div>
+          </div>
+        </article>
+
+        <article class="aufgabe" data-task-id="5">
+          <header class="aufgabe__header">
+            <span class="aufgabe__nr">Aufgabe 5</span>
+            <h3 class="aufgabe__titel">30 % sind 45 €</h3>
+            <span class="aufgabe__status" data-status="empty" aria-label="leer"></span>
+          </header>
+          <div class="aufgabe__body">
+            <p>Ein Rabatt von 30 % sind 45 €. Wie viel hat die Ware vorher gekostet?</p>
+            <div class="field">
+              <label for="a-5">Grundwert G (in €)</label>
+              <input type="text" id="a-5" data-state="a-5"
+                     data-expected="150" data-tolerance="0.01"
+                     inputmode="decimal" enterkeyhint="next" placeholder="z. B. 12">
+              <span class="feedback" data-feedback-for="a-5"></span>
+            </div>
+            <div class="reveal-actions">
+              <button type="button" class="reveal-btn reveal-btn--hint" data-task-id="5">💡 Tipp anzeigen</button>
+              <button type="button" class="reveal-btn reveal-btn--solution" data-task-id="5">🔍 Lösung anzeigen</button>
+            </div>
+            <div class="hint-content" data-task-id="5" hidden>45 € sind 30 %. Wie viel sind dann 10 %?</div>
+            <div class="solution-content" data-task-id="5" hidden><strong>Lösung:</strong> 45 € : 30 · 100 = <strong>150 €</strong>.</div>
+          </div>
+        </article>
+
+        <article class="aufgabe" data-task-id="6">
+          <header class="aufgabe__header">
+            <span class="aufgabe__nr">Aufgabe 6</span>
+            <h3 class="aufgabe__titel">27 von 30</h3>
+            <span class="aufgabe__status" data-status="empty" aria-label="leer"></span>
+          </header>
+          <div class="aufgabe__body">
+            <p>27 von 30 Aufgaben sind richtig. Gib den Anteil in Prozent an.</p>
+            <div class="field">
+              <label for="a-6">Prozentsatz (in %)</label>
+              <input type="text" id="a-6" data-state="a-6"
+                     data-expected="90" data-tolerance="0.01"
+                     inputmode="decimal" enterkeyhint="next" placeholder="z. B. 12">
+              <span class="feedback" data-feedback-for="a-6"></span>
+            </div>
+            <div class="reveal-actions">
+              <button type="button" class="reveal-btn reveal-btn--hint" data-task-id="6">💡 Tipp anzeigen</button>
+              <button type="button" class="reveal-btn reveal-btn--solution" data-task-id="6">🔍 Lösung anzeigen</button>
+            </div>
+            <div class="hint-content" data-task-id="6" hidden>Eine Aufgabe sind 100 % : 30.</div>
+            <div class="solution-content" data-task-id="6" hidden><strong>Lösung:</strong> 27 : 30 = 0,9 = <strong>90 %</strong>.</div>
+          </div>
+        </article>
+
+      </section>
+
+      <section class="a4-blatt">
+        <h2>3 Anwenden</h2>
+        <article class="aufgabe" data-task-id="7">
+          <header class="aufgabe__header">
+            <span class="aufgabe__nr">Aufgabe 7</span>
+            <h3 class="aufgabe__titel">Jacke im Angebot</h3>
+            <span class="aufgabe__status" data-status="empty" aria-label="leer"></span>
+          </header>
+          <div class="aufgabe__body">
+            <p>Eine Jacke kostet 80 €. Im Angebot ist sie 25 % billiger. Was kostet sie jetzt?</p>
+            <div class="field">
+              <label for="a-7">neuer Preis (in €)</label>
+              <input type="text" id="a-7" data-state="a-7"
+                     data-expected="60" data-tolerance="0.01"
+                     inputmode="decimal" enterkeyhint="next" placeholder="z. B. 12">
+              <span class="feedback" data-feedback-for="a-7"></span>
+            </div>
+            <div class="reveal-actions">
+              <button type="button" class="reveal-btn reveal-btn--hint" data-task-id="7">💡 Tipp anzeigen</button>
+              <button type="button" class="reveal-btn reveal-btn--solution" data-task-id="7">🔍 Lösung anzeigen</button>
+            </div>
+            <div class="hint-content" data-task-id="7" hidden>Ziehe 25 % von 80 € ab, oder rechne mit 75 %.</div>
+            <div class="solution-content" data-task-id="7" hidden><strong>Lösung:</strong> 80 € · 75 : 100 = <strong>60 €</strong>.</div>
+          </div>
+        </article>
+
+        <article class="aufgabe" data-task-id="8">
+          <header class="aufgabe__header">
+            <span class="aufgabe__nr">Aufgabe 8</span>
+            <h3 class="aufgabe__titel">Handyvertrag</h3>
+            <span class="aufgabe__status" data-status="empty" aria-label="leer"></span>
+          </header>
+          <div class="aufgabe__body">
+            <p>Ein Vertrag kostet 20 € im Monat. Er wird um 10 % teurer. Was kostet er dann?</p>
+            <div class="field">
+              <label for="a-8">neuer Preis (in €)</label>
+              <input type="text" id="a-8" data-state="a-8"
+                     data-expected="22" data-tolerance="0.01"
+                     inputmode="decimal" enterkeyhint="next" placeholder="z. B. 12">
+              <span class="feedback" data-feedback-for="a-8"></span>
+            </div>
+            <div class="reveal-actions">
+              <button type="button" class="reveal-btn reveal-btn--hint" data-task-id="8">💡 Tipp anzeigen</button>
+              <button type="button" class="reveal-btn reveal-btn--solution" data-task-id="8">🔍 Lösung anzeigen</button>
+            </div>
+            <div class="hint-content" data-task-id="8" hidden>10 % von 20 € sind 2 €.</div>
+            <div class="solution-content" data-task-id="8" hidden><strong>Lösung:</strong> 20 € + 2 € = <strong>22 €</strong>.</div>
+          </div>
+        </article>
+
+        <article class="aufgabe" data-task-id="9">
+          <header class="aufgabe__header">
+            <span class="aufgabe__nr">Aufgabe 9</span>
+            <h3 class="aufgabe__titel">Dein Rechenweg</h3>
+            <span class="aufgabe__status" data-status="empty" aria-label="leer"></span>
+          </header>
+          <div class="aufgabe__body">
+            <p>Erkläre, wie du in Aufgabe 7 gerechnet hast. Gibt es einen zweiten Weg?</p>
+            <div class="field">
+              <label for="a-9">Deine Antwort</label>
+              <textarea id="a-9" data-state="a-9" rows="4" autocapitalize="sentences"></textarea>
+            </div>
+          </div>
+        </article>
+
+      </section>
+
+    </div>
+  </article>
+
+  <!-- Reset-Bestätigung (ADR-0004) -->
+  <div id="reset-dialog" class="modal" role="dialog" aria-modal="true"
+       aria-labelledby="reset-title" aria-describedby="reset-desc" hidden>
+    <div class="modal__panel">
+      <h2 id="reset-title">Alle Eingaben zurücksetzen?</h2>
+      <p id="reset-desc">Möchtest du wirklich alle deine Eingaben löschen? Diese Aktion kann nicht rückgängig gemacht werden.</p>
+      <p class="hint">Tipp: Du kannst vorher deine Ergebnisse über „Speichern" als Datei sichern.</p>
+      <div class="modal__actions">
+        <button type="button" class="btn btn--primary" data-modal="cancel" autofocus>Abbrechen</button>
+        <button type="button" class="btn btn--danger"  data-modal="confirm">Zurücksetzen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Solution-Reveal-Bestätigung (ADR-0010) -->
+  <div id="reveal-dialog" class="modal" role="dialog" aria-modal="true"
+       aria-labelledby="reveal-title" aria-describedby="reveal-desc" hidden>
+    <div class="modal__panel">
+      <h2 id="reveal-title">Schon die Lösung ansehen?</h2>
+      <p id="reveal-desc">Du hast bei dieser Aufgabe noch keine eigene Antwort eingetragen. Möchtest du es nicht erst selbst probieren?</p>
+      <div class="modal__actions">
+        <button type="button" class="btn btn--primary" data-reveal="cancel" autofocus>Erst probieren</button>
+        <button type="button" class="btn"  data-reveal="confirm">Trotzdem anzeigen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rückfrage-Dialog (ADR-0036), Text kommt aus askConfirm() -->
+  <div id="ask-dialog" class="modal" role="alertdialog" aria-modal="true"
+       aria-labelledby="ask-title" aria-describedby="ask-desc" hidden>
+    <div class="modal__panel">
+      <h2 id="ask-title"></h2>
+      <p id="ask-desc"></p>
+      <div class="modal__actions">
+        <button type="button" class="btn" data-ask="cancel">Abbrechen</button>
+        <button type="button" class="btn btn--primary" data-ask="ok">Weiter</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <input type="file" id="import-file" accept="application/json,.json" class="visually-hidden">
+
+  <script>
+    /* =====================================================================
+       Boilerplate v2.1 — Vereinigt ADR 0001-0007, 0009-0013, 0017
+       ===================================================================== */
+
+    // *** Pro Onepager eindeutig vergeben! ***
+    const ONEPAGER_SLUG  = 'demo-a4-blaetter-prozentrechnung-kl7';
+    const SCHEMA_VERSION = 1;
+    const STORAGE_KEY    = `onepager:${ONEPAGER_SLUG}:state`;
+
+    // ?solutions=1 → Lehrer-Modus, alle Lösungen sofort sichtbar
+    const TEACHER_MODE = new URLSearchParams(location.search).has('solutions');
+
+    // --- Speicher (ADR-0002, ADR-0037) -----------------------------------
+    // Auf HTML-Share (pages.lernix.site) teilen sich alle Seiten aller Lehrkräfte die Adresse: dort nie
+    // localStorage. Der Stand geht über HTMLShare.save an den Server (Freigabe „Eingaben speichern“);
+    // ist das aus, hält die Seite ihn nur bis zum Neuladen. Anderswo (Datei, IServ) wie bisher localStorage.
+    const AUF_HTMLSHARE = /(^|\.)pages\.lernix\.site$/.test(location.hostname);
+    const HS_STAND = {};          // Schlüssel → Text, wie localStorage
+    const HS_MAX = 60000;         // HTML-Share nimmt höchstens 64 KB je Seite
+    function hsSenden() {
+      if (!window.HTMLShare || !HTMLShare.save || HTMLShare.readOnly) return;
+      const stand = { ...HS_STAND };
+      for (const k in stand) {     // nie einen Namen an den Server
+        try { const p = JSON.parse(stand[k]); if (p && p.data && 'meta-name' in p.data) { delete p.data['meta-name']; stand[k] = JSON.stringify(p); } } catch {}
+      }
+      if (JSON.stringify(stand).length > HS_MAX) {   // Zeichnungen sind zu groß: ohne sie speichern
+        for (const k in stand) {
+          try {
+            const p = JSON.parse(stand[k]);
+            if (p && p.data) for (const f in p.data)
+              if (typeof p.data[f] === 'string' && p.data[f].startsWith('data:image')) delete p.data[f];
+            stand[k] = JSON.stringify(p);
+          } catch {}
+        }
+      }
+      try { HTMLShare.save(stand); } catch (e) { console.warn('HTMLShare.save', e); }
+    }
+    function speicherLesen(k) {
+      if (AUF_HTMLSHARE) return k in HS_STAND ? HS_STAND[k] : null;
+      try { return localStorage.getItem(k); } catch { return null; }
+    }
+    function speicherSchreiben(k, v) {
+      if (AUF_HTMLSHARE) { HS_STAND[k] = String(v); hsSenden(); return; }
+      localStorage.setItem(k, v);
+    }
+    function speicherLoeschen(k) {
+      if (AUF_HTMLSHARE) { delete HS_STAND[k]; hsSenden(); return; }
+      try { localStorage.removeItem(k); } catch {}
+    }
+
+    function saveState(extra = {}) {
+      const data = readUI();
+      const payload = { version: SCHEMA_VERSION, data: { ...data, _revealed: revealedState() } };
+      try { speicherSchreiben(STORAGE_KEY, JSON.stringify(payload)); }
+      catch (e) { console.warn('Speichern fehlgeschlagen', e); }
+    }
+    function loadState() {
+      try {
+        const raw = speicherLesen(STORAGE_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        if (parsed.version !== SCHEMA_VERSION) return {};
+        return parsed.data || {};
+      } catch { return {}; }
+    }
+    function clearState() { speicherLoeschen(STORAGE_KEY); }
+
+    // --- Felder lesen / schreiben ---------------------------------------
+    function getFields() { return Array.from(document.querySelectorAll('[data-state]')); }
+    function readUI() {
+      const data = {};
+      for (const el of getFields()) {
+        const key = el.dataset.state;
+        if (el.type === 'checkbox')   data[key] = el.checked;
+        else if (el.type === 'radio') { if (el.checked) data[key] = el.value;
+                                        else if (!(key in data)) data[key] = ''; }
+        else                           data[key] = el.value;
+      }
+      return data;
+    }
+    function writeUI(data) {
+      for (const el of getFields()) {
+        const key = el.dataset.state;
+        const v = data[key];
+        if (el.type === 'checkbox')   el.checked = !!v;
+        else if (el.type === 'radio') el.checked = (v !== undefined && el.value === v);
+        else                           el.value   = v ?? '';
+      }
+    }
+
+    // --- Save-Status (ADR-0017) -----------------------------------------
+    const saveDot   = document.getElementById('save-dot');
+    const saveLabel = document.getElementById('save-label');
+    let saveTimer;
+    function markDirty() {
+      saveDot.classList.add('dirty');
+      saveLabel.textContent = 'Nicht gespeichert …';
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(commitSave, 1200);
+    }
+    function commitSave() {
+      saveState();
+      saveDot.classList.remove('dirty');
+      saveLabel.textContent = 'Gespeichert';
+    }
+
+    // --- Toast (ADR-0017) -----------------------------------------------
+    function showToast(msg, opts = {}) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.toggle('toast--error', opts.kind === 'error');
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), opts.duration ?? 3500);
+    }
+
+    // --- Fortschritt (ADR-0012) -----------------------------------------
+    function updateProgress() {
+      const aufgaben = document.querySelectorAll('.aufgabe[data-task-id]');
+      let bearbeitet = 0;
+      aufgaben.forEach(a => {
+        const filled = isAufgabeFilled(a);
+        const dot = a.querySelector('.aufgabe__status');
+        if (dot) dot.dataset.status = filled ? 'filled' : 'empty';
+        if (filled) bearbeitet++;
+      });
+      const total = aufgaben.length;
+      document.getElementById('progress-fill').style.width =
+        total ? `${(bearbeitet / total) * 100}%` : '0%';
+      document.getElementById('progress-label').textContent = `${bearbeitet} / ${total}`;
+      updateSectionMarkers();
+    }
+    function isAufgabeFilled(aufgabeEl) {
+      const fields = aufgabeEl.querySelectorAll('[data-state]');
+      return Array.from(fields).some(el => {
+        if (el.type === 'checkbox') return el.checked;
+        if (el.type === 'radio')    return el.checked;
+        return el.value && el.value.trim() !== '';
+      });
+    }
+    function updateSectionMarkers() {
+      document.querySelectorAll('section').forEach(sec => {
+        const aufgaben = sec.querySelectorAll('.aufgabe[data-task-id]');
+        const fertig = sec.querySelector('.abschnitt-fertig');
+        if (!fertig || aufgaben.length < 1) return;
+        const allFilled = Array.from(aufgaben).every(isAufgabeFilled);
+        if (allFilled) {
+          fertig.hidden = false;
+          requestAnimationFrame(() => fertig.classList.add('show'));
+        } else {
+          fertig.classList.remove('show');
+          fertig.hidden = true;
+        }
+      });
+    }
+
+    // --- Selbst-Korrektur (ADR-0011) ------------------------------------
+    const failCount = new Map();
+    function normalize(s) { return String(s).toLowerCase()
+      .normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); }
+
+    function checkExpected(el) {
+      const fb = document.querySelector(`.feedback[data-feedback-for="${el.id}"]`);
+      if (!fb) return;
+      const val = el.value;
+      if (val === '' || val === null) { fb.textContent = ''; fb.className = 'feedback'; return; }
+
+      let ok = null;
+      if (el.dataset.expected !== undefined) {
+        const exp = Number(el.dataset.expected);
+        const tolRaw = el.dataset.tolerance ?? '0';
+        const tol = tolRaw.endsWith('rel')
+          ? Math.abs(exp) * parseFloat(tolRaw)
+          : parseFloat(tolRaw);
+        const userNum = Number(String(val).trim().replace(/\s/g, '').replace(',', '.'));
+        ok = !Number.isNaN(userNum) && Math.abs(userNum - exp) <= tol;
+      } else if (el.dataset.expectedKeywordsAll) {
+        const kws = el.dataset.expectedKeywordsAll.split(',').map(normalize);
+        const v = normalize(val);
+        ok = kws.every(k => v.includes(k));
+      } else if (el.dataset.expectedKeywords) {
+        const kws = el.dataset.expectedKeywords.split(',').map(normalize);
+        const v = normalize(val);
+        ok = kws.some(k => v.includes(k));
+      } else { return; }
+
+      if (ok) {
+        fb.textContent = '✓ Stimmt!';
+        fb.className = 'feedback is-ok';
+        failCount.set(el.id, 0);
+      } else {
+        const count = (failCount.get(el.id) ?? 0) + 1;
+        failCount.set(el.id, count);
+        fb.innerHTML = count >= 2
+          ? '✗ Noch nicht — schau nochmal. <button type="button" class="feedback-link" data-feedback-hint-for="' + el.id + '">Tipp ansehen?</button>'
+          : '✗ Noch nicht — schau nochmal.';
+        fb.className = 'feedback is-nope';
+      }
+    }
+    function clearFeedbackOnInput(el) {
+      const fb = document.querySelector(`.feedback[data-feedback-for="${el.id}"]`);
+      if (fb && fb.textContent) { fb.textContent = ''; fb.className = 'feedback'; }
+    }
+
+    // --- Lösungs-Hürde (ADR-0010) ---------------------------------------
+    function revealedState() {
+      const m = {};
+      document.querySelectorAll('.hint-content, .solution-content').forEach(el => {
+        // Cipher-Lösungen NICHT persistieren — sie werden pro Sitzung neu entschlüsselt
+        if (el.dataset.solutionCipher) return;
+        if (!el.hidden) {
+          const id = el.dataset.taskId;
+          const kind = el.classList.contains('solution-content') ? 'solution' : 'hint';
+          if (!m[id] || kind === 'solution') m[id] = kind;
+        }
+      });
+      return m;
+    }
+    function applyRevealedState(map = {}) {
+      Object.entries(map).forEach(([taskId, kind]) => {
+        document.querySelectorAll(`.hint-content[data-task-id="${taskId}"]`).forEach(el => el.hidden = false);
+        if (kind === 'solution') {
+          document.querySelectorAll(`.solution-content[data-task-id="${taskId}"]`).forEach(el => {
+            if (!el.dataset.solutionCipher) el.hidden = false;
+          });
+        }
+      });
+    }
+    function revealHint(taskId, stage) {
+      const sel = stage
+        ? `.hint-content[data-task-id="${taskId}"][data-stage="${stage}"]`
+        : `.hint-content[data-task-id="${taskId}"]`;
+      document.querySelectorAll(sel).forEach(el => el.hidden = false);
+      commitSave();
+    }
+    function revealSolution(taskId) {
+      const aufgabe = document.querySelector(`.aufgabe[data-task-id="${taskId}"]`);
+      const solutions = document.querySelectorAll(`.solution-content[data-task-id="${taskId}"]`);
+      let anyShown = false;
+      let anyCipherFail = false;
+      solutions.forEach(el => {
+        if (el.dataset.solutionCipher) {
+          // Cipher-Modus: entschlüsseln mit Eingabe-Feld
+          const fromId = el.dataset.cipherFrom;
+          const keyEl  = fromId ? document.getElementById(fromId)
+                                : aufgabe?.querySelector('[data-state]:not([type="checkbox"]):not([type="radio"])');
+          const key    = keyEl?.value ?? '';
+          if (!key) { anyCipherFail = true; return; }
+          const plain = window.solutionCipher.decrypt(el.dataset.solutionCipher, key);
+          if (plain) {
+            el.innerHTML = plain;
+            el.hidden = false;
+            anyShown = true;
+          } else {
+            anyCipherFail = true;
+          }
+        } else {
+          el.hidden = false;
+          anyShown = true;
+        }
+      });
+      if (anyShown) commitSave();
+      if (!anyShown && anyCipherFail) {
+        showToast('Deine Antwort stimmt noch nicht — schau dir die Hilfen an.', { kind: 'error' });
+      }
+    }
+    function taskHasInput(taskId) {
+      const aufgabe = document.querySelector(`.aufgabe[data-task-id="${taskId}"]`);
+      return aufgabe ? isAufgabeFilled(aufgabe) : false;
+    }
+
+    // Reveal-Dialog
+    const revealDialog = document.getElementById('reveal-dialog');
+    let pendingRevealTaskId = null;
+    let lastFocusReveal = null;
+    function openRevealDialog(taskId) {
+      pendingRevealTaskId = taskId;
+      lastFocusReveal = document.activeElement;
+      revealDialog.hidden = false;
+      revealDialog.querySelector('[data-reveal="cancel"]').focus();
+      document.addEventListener('keydown', onRevealKey);
+      revealDialog.addEventListener('click', onRevealBackdrop);
+    }
+    function closeRevealDialog() {
+      revealDialog.hidden = true;
+      pendingRevealTaskId = null;
+      document.removeEventListener('keydown', onRevealKey);
+      revealDialog.removeEventListener('click', onRevealBackdrop);
+      if (lastFocusReveal) lastFocusReveal.focus();
+    }
+    function onRevealKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); closeRevealDialog(); }
+      else if (e.key === 'Tab') {
+        const f = revealDialog.querySelectorAll('button');
+        if (!f.length) return;
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    }
+    function onRevealBackdrop(e) { if (e.target === revealDialog) closeRevealDialog(); }
+    revealDialog.addEventListener('click', e => {
+      const a = e.target?.dataset?.reveal;
+      if (a === 'cancel') closeRevealDialog();
+      if (a === 'confirm' && pendingRevealTaskId) {
+        const tid = pendingRevealTaskId;
+        closeRevealDialog();
+        revealSolution(tid);
+      }
+    });
+
+    // Buttons in Aufgaben + Feedback-Links
+    document.addEventListener('click', e => {
+      const hintBtn = e.target.closest('.reveal-btn--hint');
+      if (hintBtn) {
+        revealHint(hintBtn.dataset.taskId, hintBtn.dataset.stage);
+        return;
+      }
+
+      const solBtn = e.target.closest('.reveal-btn--solution');
+      if (solBtn && !solBtn.disabled) {
+        const tid = solBtn.dataset.taskId;
+        if (taskHasInput(tid)) { revealSolution(tid); }
+        else { openRevealDialog(tid); }
+        return;
+      }
+
+      const fbLink = e.target.closest('[data-feedback-hint-for]');
+      if (fbLink) {
+        // springe zum ersten Tipp der entsprechenden Aufgabe
+        const fieldId = fbLink.dataset.feedbackHintFor;
+        const fieldEl = document.getElementById(fieldId);
+        const aufgabe = fieldEl?.closest('.aufgabe');
+        const tid = aufgabe?.dataset.taskId;
+        if (tid) revealHint(tid, '1');
+      }
+    });
+
+    // --- Quiz (ADR-0013) ------------------------------------------------
+    window.quizHash = function quizHash(str) {
+      const s = String(str).toLowerCase().trim();
+      let h = 5381;
+      for (let i = 0; i < s.length; i++) {
+        h = ((h << 5) + h) + s.charCodeAt(i);
+        h = h | 0;
+      }
+      return (h >>> 0).toString(16);
+    };
+
+    /* --- Lösungs-Cipher (Profil "Lösungszettel") --------------------------
+       XOR-Verschlüsselung des Lösungstexts mit der korrekten Antwort als
+       Schlüssel. Schüler:in kann die Lösung NUR sehen, wenn die richtige
+       Antwort eingetippt wurde.
+
+       Lehrer-Workflow zum Erstellen (in Browser-Konsole):
+         solutionCipher.encrypt("V = 5 · 3 · 4 = 60 cm³", "60")
+         // → "ChkUMRMmAg…"  (Base64-String — ins data-solution-cipher kopieren)
+
+       Sentinel "✓" am Anfang erkennt korrekte vs. falsche Entschlüsselung.
+    */
+    window.solutionCipher = (function () {
+      const SENTINEL = '✓';
+      const enc = new TextEncoder();
+      const dec = new TextDecoder('utf-8', { fatal: false });
+      function normalizeKey(k) {
+        return String(k).toLowerCase().normalize('NFD')
+          .replace(/[̀-ͯ]/g, '').trim();
+      }
+      function xorBytes(bytes, keyBytes) {
+        const out = new Uint8Array(bytes.length);
+        for (let i = 0; i < bytes.length; i++)
+          out[i] = bytes[i] ^ keyBytes[i % keyBytes.length];
+        return out;
+      }
+      function b64encode(bytes) {
+        let bin = '';
+        for (const b of bytes) bin += String.fromCharCode(b);
+        return btoa(bin);
+      }
+      function b64decode(s) {
+        const bin = atob(s);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+      return {
+        encrypt(text, key) {
+          const k = normalizeKey(key);
+          if (!k) return null;
+          const bytes  = enc.encode(SENTINEL + String(text));
+          const kBytes = enc.encode(k);
+          return b64encode(xorBytes(bytes, kBytes));
+        },
+        decrypt(cipher, key) {
+          try {
+            const k = normalizeKey(key);
+            if (!k) return null;
+            const bytes  = b64decode(cipher);
+            const kBytes = enc.encode(k);
+            const str    = dec.decode(xorBytes(bytes, kBytes));
+            return str.startsWith(SENTINEL) ? str.slice(SENTINEL.length) : null;
+          } catch { return null; }
+        }
+      };
+    })();
+    const quizCheckBtn = document.getElementById('quiz-check');
+    if (quizCheckBtn) {
+      quizCheckBtn.addEventListener('click', () => {
+        const fragen = document.querySelectorAll('.quiz-frage');
+        let punkte = 0;
+        fragen.forEach(q => {
+          const expected = q.dataset.answerHash;
+          const chosen = q.querySelector('input[type="radio"]:checked');
+          const correct = chosen && window.quizHash(chosen.value) === expected;
+          q.classList.toggle('quiz-correct', !!correct);
+          q.classList.toggle('quiz-wrong', !!(chosen && !correct));
+          const fb = q.querySelector('.quiz-feedback');
+          if (fb) {
+            fb.hidden = false;
+            fb.textContent = correct ? '✓ Richtig!'
+              : (chosen ? '✗ Noch nicht — versuche es nochmal.' : 'Wähle eine Antwort.');
+          }
+          if (correct) punkte++;
+        });
+        const scoreEl = document.getElementById('quiz-score');
+        if (scoreEl) scoreEl.textContent = `${punkte} von ${fragen.length} richtig.`;
+      });
+    }
+
+    /* ============================================================
+       ADR-0019 — Canvas-Stift-Modul (OPTIONAL)
+       Entferne diesen Block UND die CSS-Sektion oben, wenn dein
+       Onepager keine Stift-Eingabe braucht.
+       ============================================================ */
+    const canvasStates = new WeakMap();  // canvas → { tool, color, size, ctx }
+    function initCanvas(cv) {
+      const ctx = cv.getContext('2d');
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      const state = { tool: 'pen', color: '#1F2933', size: 4, drawing: false,
+                      penSeen: false, undo: [], redo: [] };
+      canvasStates.set(cv, state);
+
+      const wrap = cv.closest('.canvas-wrap');
+      const tools = wrap?.querySelector('.canvas-tools');
+      // ADR-0036: Rückgängig/Wiederholen als Knöpfe — die Drei-Finger-Geste erreicht das Canvas nicht
+      let undoBtn = tools?.querySelector('.canvas-undo'), redoBtn = tools?.querySelector('.canvas-redo');
+      if (tools && !undoBtn) {
+        undoBtn = Object.assign(document.createElement('button'),
+          { type: 'button', className: 'canvas-undo', textContent: '↶', title: 'Rückgängig' });
+        redoBtn = Object.assign(document.createElement('button'),
+          { type: 'button', className: 'canvas-redo', textContent: '↷', title: 'Wiederholen' });
+        undoBtn.setAttribute('aria-label', 'Rückgängig');
+        redoBtn.setAttribute('aria-label', 'Wiederholen');
+        tools.prepend(undoBtn, redoBtn);
+      }
+      const UNDO_MAX = 50;
+      function snapshot() { return ctx.getImageData(0, 0, cv.width, cv.height); }
+      function pushUndo() {
+        state.undo.push(snapshot()); if (state.undo.length > UNDO_MAX) state.undo.shift();
+        state.redo = []; syncUndo();
+      }
+      function syncUndo() {
+        if (undoBtn) undoBtn.disabled = !state.undo.length;
+        if (redoBtn) redoBtn.disabled = !state.redo.length;
+      }
+      function step(from, to) {
+        if (!from.length) return;
+        to.push(snapshot()); ctx.putImageData(from.pop(), 0, 0);
+        syncUndo(); markDirty();
+      }
+      cv._pushUndo = pushUndo;
+      syncUndo();
+      if (tools) {
+        tools.addEventListener('click', e => {
+          const tBtn = e.target.closest('[data-tool]');
+          const cBtn = e.target.closest('[data-color]');
+          const sBtn = e.target.closest('[data-size]');
+          const clr  = e.target.closest('.canvas-clear');
+          if (e.target.closest('.canvas-undo')) { step(state.undo, state.redo); return; }
+          if (e.target.closest('.canvas-redo')) { step(state.redo, state.undo); return; }
+          if (tBtn) {
+            state.tool = tBtn.dataset.tool;
+            tools.querySelectorAll('[data-tool]').forEach(b =>
+              b.setAttribute('aria-pressed', b === tBtn));
+          } else if (cBtn) {
+            state.color = cBtn.dataset.color;
+            tools.querySelectorAll('[data-color]').forEach(b =>
+              b.setAttribute('aria-pressed', b === cBtn));
+          } else if (sBtn) {
+            state.size = parseFloat(sBtn.dataset.size);
+            tools.querySelectorAll('[data-size]').forEach(b =>
+              b.setAttribute('aria-pressed', b === sBtn));
+          } else if (clr) {
+            // Kein Rückfrage-Dialog: Löschen lässt sich mit ↶ zurückholen
+            pushUndo();
+            clearCanvas(cv);
+            markDirty();
+            showToast('Zeichnung gelöscht — ↶ holt sie zurück.');
+          }
+        });
+      }
+
+      function getPos(e) {
+        const r = cv.getBoundingClientRect();
+        return [(e.clientX - r.left) * (cv.width / r.width),
+                (e.clientY - r.top)  * (cv.height / r.height)];
+      }
+      function styleFor(e) {
+        // Apple-Pencil-Druck (0–1) nur, wenn der Stift ihn wirklich meldet
+        // (Pencil USB-C meldet keinen Druck → feste Breite)
+        const press = (e.pointerType === 'pen' && e.pressure > 0 && e.pressure !== 0.5)
+          ? (0.5 + e.pressure) : 1;
+        if (state.tool === 'eraser') {
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.strokeStyle = 'rgba(0,0,0,1)';
+          ctx.lineWidth = state.size * 4;
+        } else {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.strokeStyle = state.color;   // feste Farbe, auch im Dunkelmodus (Export!)
+          ctx.lineWidth = state.size * press;
+        }
+      }
+      cv.addEventListener('pointerdown', e => {
+        // ADR-0036 Handballen: Sobald ein Stift benutzt wurde, malt der Finger nicht mehr
+        if (e.pointerType === 'pen') state.penSeen = true;
+        if (e.pointerType === 'touch' && state.penSeen) return;
+        if (state.drawing) return;           // zweiter Finger/Stift: ignorieren
+        e.preventDefault();
+        try { cv.setPointerCapture(e.pointerId); } catch (_) { /* z. B. synthetische Events */ }
+        state.drawing = true; state.pointerId = e.pointerId;
+        pushUndo();
+        const [x, y] = getPos(e);
+        styleFor(e);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + 0.01, y);             // Punkt sofort beim Aufsetzen sichtbar
+        ctx.stroke();
+      });
+      cv.addEventListener('pointermove', e => {
+        if (!state.drawing || e.pointerId !== state.pointerId) return;
+        e.preventDefault();
+        // Zwischenpunkte des Pencils (bis 240 Hz) mitnehmen → glatte Linien
+        const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+        for (const ev of (evs.length ? evs : [e])) {
+          const [x, y] = getPos(ev);
+          styleFor(ev);
+          ctx.lineTo(x, y);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+        }
+      });
+      function endStroke(e) {
+        if (!state.drawing || (e && e.pointerId !== state.pointerId)) return;
+        state.drawing = false;
+        markDirty();
+      }
+      cv.addEventListener('pointerup', endStroke);
+      cv.addEventListener('pointercancel', endStroke);
+      cv.addEventListener('pointerleave', endStroke);
+    }
+    function clearCanvas(cv) {
+      const ctx = cv.getContext('2d');
+      ctx.clearRect(0, 0, cv.width, cv.height);
+    }
+    function loadCanvasFromDataUrl(cv, dataUrl) {
+      const ctx = cv.getContext('2d');
+      if (!dataUrl) { clearCanvas(cv); return; }
+      const img = new Image();
+      img.onload = () => {
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        ctx.drawImage(img, 0, 0);
+      };
+      img.src = dataUrl;
+    }
+    function initAllCanvases() {
+      document.querySelectorAll('.canvas-wrap canvas').forEach(initCanvas);
+    }
+
+    // Erweiterung von readUI/writeUI für Canvas-Felder
+    const _origReadUI  = readUI;
+    const _origWriteUI = writeUI;
+    readUI = function () {
+      const data = _origReadUI();
+      document.querySelectorAll('canvas[data-state]').forEach(cv => {
+        try { data[cv.dataset.state] = cv.toDataURL('image/png'); } catch {}
+      });
+      return data;
+    };
+    writeUI = function (data) {
+      _origWriteUI(data);
+      document.querySelectorAll('canvas[data-state]').forEach(cv => {
+        const v = data[cv.dataset.state];
+        if (v && typeof v === 'string' && v.startsWith('data:image/')) {
+          loadCanvasFromDataUrl(cv, v);
+        } else {
+          clearCanvas(cv);
+        }
+      });
+    };
+    /* ============================================================
+       /Canvas-Stift-Modul
+       ============================================================ */
+
+    // --- Auto-Save-Bindings ---------------------------------------------
+    function bindAutoSave() {
+      for (const el of getFields()) {
+        const isCheckable = el.type === 'checkbox' || el.type === 'radio';
+        const evt = isCheckable ? 'change' : 'input';
+        el.addEventListener(evt, () => {
+          markDirty();
+          updateProgress();
+          if (!isCheckable) clearFeedbackOnInput(el);
+        });
+        if (!isCheckable && (el.dataset.expected !== undefined
+                             || el.dataset.expectedKeywords
+                             || el.dataset.expectedKeywordsAll)) {
+          el.addEventListener('blur', () => checkExpected(el));
+        }
+      }
+    }
+
+    /* ============================================================
+       ADR-0020 — HTML-Export mit eingebettetem State (OPTIONAL)
+       Entferne diesen Block UND den Topbar-Button "HTML", wenn dein
+       Onepager das nicht braucht.
+       ============================================================ */
+    function exportHTML() {
+      commitSave();
+      const stateRaw = speicherLesen(STORAGE_KEY);
+      if (!stateRaw) { showToast('Noch nichts zum Speichern.', { kind: 'error' }); return; }
+      // Das Ende-Tag des Skripts im gespeicherten Zustand maskieren (als `<\/script>`), damit das
+      // eingebettete Skript-Tag nicht vorzeitig endet. Achtung: Auch in Kommentaren hier nie das
+      // unmaskierte Ende-Tag schreiben – der Browser beendet das Skript an genau dieser Stelle.
+      const safeJson = stateRaw.replace(/<\/script>/gi, '<\\/script>');
+      const inject = `<script id="embedded-state" type="application/json">${safeJson}<\/script>`;
+      // Aktuellen DOM-Baum klonen und State injizieren
+      const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML
+        .replace('<head>', `<head>\n${inject}`)
+        .replace('class="topbar"', 'class="topbar topbar--exported"');
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 16);
+      const name = (document.getElementById('meta-name')?.value || 'schueler')
+        .replace(/[^a-zA-Z0-9_-]/g, '_');
+      a.href = url;
+      a.download = `${ONEPAGER_SLUG}__${name}__${ts}.html`;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+      showToast('HTML-Datei mit Antworten gespeichert.');
+    }
+    /* ============================================================
+       /HTML-Export
+       ============================================================ */
+
+    // --- Export (ADR-0003) ----------------------------------------------
+    function exportJSON() {
+      commitSave();
+      const payload = {
+        version: SCHEMA_VERSION,
+        onepager: ONEPAGER_SLUG,
+        exportedAt: new Date().toISOString(),
+        data: { ...readUI(), _revealed: revealedState() }
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement('a');
+      const ts   = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 16);
+      a.href = url; a.download = `${ONEPAGER_SLUG}__${ts}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Ergebnisse gespeichert.');
+    }
+
+    // --- Import ---------------------------------------------------------
+    const importInput = document.getElementById('import-file');
+    function triggerImport() { importInput.click(); }
+    importInput.addEventListener('change', async e => {
+      const file = e.target.files?.[0]; e.target.value = '';
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (parsed.version !== SCHEMA_VERSION) {
+          showToast('Schema-Version passt nicht — Import abgebrochen.', { kind: 'error' }); return;
+        }
+        if (parsed.onepager && parsed.onepager !== ONEPAGER_SLUG) {
+          showToast(`Datei gehört zu „${parsed.onepager}", nicht zu diesem Onepager.`, { kind: 'error' }); return;
+        }
+        const hasData = Object.values(readUI()).some(v => v !== '' && v !== false);
+        if (hasData && !(await askConfirm({
+              title: 'Antworten aus der Datei laden?',
+              text: 'Deine aktuellen Eingaben auf dieser Seite werden dabei ersetzt.',
+              ok: 'Laden', danger: true }))) return;
+        const d = parsed.data || {};
+        writeUI(d);
+        applyRevealedState(d._revealed || {});
+        commitSave();
+        updateProgress();
+        showToast('Ergebnisse geladen.');
+      } catch (err) {
+        console.warn(err);
+        showToast('Datei konnte nicht gelesen werden.', { kind: 'error' });
+      }
+    });
+
+    // --- Rückfrage-Dialog (ADR-0036: kein confirm()/alert(), Knöpfe mit Verben) ---
+    function askConfirm({ title, text = '', ok = 'Weiter', cancel = 'Abbrechen', danger = false }) {
+      return new Promise(resolve => {
+        const box = document.getElementById('ask-dialog');
+        const prev = document.activeElement;
+        box.querySelector('#ask-title').textContent = title;
+        box.querySelector('#ask-desc').textContent = text;
+        const bOk = box.querySelector('[data-ask="ok"]'), bNo = box.querySelector('[data-ask="cancel"]');
+        bOk.textContent = ok; bNo.textContent = cancel;
+        bOk.className = 'btn ' + (danger ? 'btn--danger' : 'btn--primary');
+        box.hidden = false; bNo.focus();
+        function done(v) {
+          box.hidden = true; box.removeEventListener('click', onClick);
+          document.removeEventListener('keydown', onKey);
+          if (prev) prev.focus(); resolve(v);
+        }
+        function onClick(e) {
+          if (e.target === box) return done(false);
+          const a = e.target.closest('[data-ask]')?.dataset.ask;
+          if (a) done(a === 'ok');
+        }
+        function onKey(e) {
+          if (e.key === 'Escape') { e.preventDefault(); done(false); }
+          if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === bOk ? bNo : bOk).focus(); }
+        }
+        box.addEventListener('click', onClick);
+        document.addEventListener('keydown', onKey);
+      });
+    }
+
+    // --- Eingabefelder für iPad/iPhone (ADR-0036) -------------------------
+    // Feste Lösungswörter und Zahlen: keine Autokorrektur, keine Großschreibung,
+    // Zahlenfelder mit Komma-Tastatur; Eingabetaste heißt „Weiter“.
+    document.querySelectorAll('input[type="text"], input:not([type]), textarea').forEach(el => {
+      const fest = el.dataset.expected !== undefined || el.dataset.expectedKeywords
+                || el.dataset.expectedKeywordsAll || el.hasAttribute('data-fachwort');
+      if (fest) {
+        if (!el.hasAttribute('autocorrect'))    el.setAttribute('autocorrect', 'off');
+        if (!el.hasAttribute('autocapitalize') && el.tagName !== 'TEXTAREA') el.setAttribute('autocapitalize', 'off');
+        if (!el.hasAttribute('spellcheck'))     el.setAttribute('spellcheck', 'false');
+      }
+      if (el.dataset.expected !== undefined && !el.hasAttribute('inputmode')
+          && !Number.isNaN(Number(el.dataset.expected))) el.setAttribute('inputmode', 'decimal');
+      if (el.tagName === 'INPUT' && !el.hasAttribute('enterkeyhint')) el.setAttribute('enterkeyhint', 'next');
+      if (!el.hasAttribute('autocomplete')) el.setAttribute('autocomplete', 'off');
+    });
+    // Eingabetaste im einzeiligen Feld: zum nächsten Feld statt Formular absenden
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' || e.target.tagName !== 'INPUT' || e.isComposing) return;
+      if (!/^(text|search|tel|url|email)?$/.test(e.target.type)) return;
+      const felder = [...document.querySelectorAll('input[type="text"], input:not([type]), textarea')]
+        .filter(f => !f.disabled && f.offsetParent !== null);
+      const i = felder.indexOf(e.target);
+      e.preventDefault();
+      if (i > -1 && felder[i + 1]) felder[i + 1].focus({ preventScroll: false }); else e.target.blur();
+    });
+    // iOS zeigt :active nur mit einem touchstart-Listener zuverlässig
+    document.addEventListener('touchstart', () => {}, { passive: true });
+
+    // --- Reset-Dialog (ADR-0004) ----------------------------------------
+    const dialog = document.getElementById('reset-dialog');
+    let lastFocus = null;
+    function openDialog() {
+      lastFocus = document.activeElement;
+      dialog.hidden = false;
+      dialog.querySelector('[data-modal="cancel"]').focus();
+      document.addEventListener('keydown', onDialogKey);
+      dialog.addEventListener('click', onBackdropClick);
+    }
+    function closeDialog() {
+      dialog.hidden = true;
+      document.removeEventListener('keydown', onDialogKey);
+      dialog.removeEventListener('click', onBackdropClick);
+      if (lastFocus) lastFocus.focus();
+    }
+    function onDialogKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); closeDialog(); return; }
+      if (e.key !== 'Tab') return;
+      const f = dialog.querySelectorAll('button');
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+    function onBackdropClick(e) { if (e.target === dialog) closeDialog(); }
+    dialog.addEventListener('click', e => {
+      const action = e.target?.dataset?.modal;
+      if (action === 'cancel') closeDialog();
+      if (action === 'confirm') {
+        closeDialog();
+        clearState();
+        writeUI({});
+        document.querySelectorAll('.hint-content, .solution-content').forEach(el => el.hidden = true);
+        document.querySelectorAll('.quiz-frage').forEach(q => {
+          q.classList.remove('quiz-correct', 'quiz-wrong');
+          const fb = q.querySelector('.quiz-feedback');
+          if (fb) { fb.hidden = true; fb.textContent = ''; }
+        });
+        const scoreEl = document.getElementById('quiz-score');
+        if (scoreEl) scoreEl.textContent = '';
+        document.querySelectorAll('.feedback').forEach(f => { f.textContent = ''; f.className = 'feedback'; });
+        failCount.clear();
+        commitSave();
+        updateProgress();
+        showToast('Alle Eingaben zurückgesetzt.');
+      }
+    });
+
+    // --- A4-Preview-Modus (ADR-0023) ------------------------------------
+    function setA4Preview(on) {
+      document.body.classList.toggle('a4-preview', on);
+      const btn = document.querySelector('[data-action="preview"]');
+      if (btn) {
+        btn.classList.toggle('is-active', on);
+        const lbl = btn.querySelector('.label');
+        if (lbl) lbl.textContent = on ? 'Vorschau aus' : 'A4-Vorschau';
+        btn.title = on ? 'A4-Vorschau verlassen' : 'A4-Druck-Vorschau ein-/ausschalten';
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+      const url = new URL(location.href);
+      if (on) url.searchParams.set('layout', 'a4');
+      else    url.searchParams.delete('layout');
+      history.replaceState(null, '', url);
+      if (on) requestAnimationFrame(() => a4Pruefen());   // ADR-0040
+    }
+
+    // --- ADR-0040: A4-Blätter (nur mit <body data-a4="blaetter">) --------
+    // Misst in der A4-Vorschau jedes .a4-blatt gegen die nutzbare Höhe einer
+    // A4-Seite und markiert zu volle Blätter. Gibt je Blatt Höhe und freien
+    // Platz in mm zurück (für tools/a4_pruefen.py); außerhalb der Vorschau null.
+    const A4_NUTZHOEHE_MM = 297 - 2 * 18;   // muss dem @page-Rand (ADR-0023) entsprechen
+    function a4Pruefen() {
+      const blaetter = Array.from(document.querySelectorAll('.a4-blatt'));
+      if (document.body.dataset.a4 !== 'blaetter' || !blaetter.length) return [];
+      if (!document.body.classList.contains('a4-preview')) return null;
+      const probe = document.createElement('div');
+      probe.style.cssText = 'position:absolute;visibility:hidden;height:100mm;width:1px';
+      document.body.appendChild(probe);
+      const pxProMm = probe.getBoundingClientRect().height / 100;
+      probe.remove();
+      const kopf = document.querySelector('.page-header');
+      const seite = document.querySelector('.page');
+      return blaetter.map((b, i) => {
+        const r = b.getBoundingClientRect(), s = getComputedStyle(b);
+        let oben;
+        if (i === 0 && kopf) oben = kopf.getBoundingClientRect().top + parseFloat(getComputedStyle(kopf).paddingTop);
+        else if (i === 0)    oben = seite.getBoundingClientRect().top + parseFloat(getComputedStyle(seite).paddingTop);
+        else                 oben = r.top + parseFloat(s.borderTopWidth) + parseFloat(s.paddingTop);
+        const hoeheMm = (r.bottom - oben) / pxProMm;
+        const ueberMm = hoeheMm - A4_NUTZHOEHE_MM;
+        const zuVoll = ueberMm > 0.5;
+        b.classList.toggle('ist-zu-voll', zuVoll);
+        let linie = b.querySelector(':scope > .a4-grenze');
+        if (zuVoll && !linie) {
+          linie = document.createElement('div');
+          linie.className = 'a4-grenze'; linie.setAttribute('aria-hidden', 'true');
+          b.appendChild(linie);
+        }
+        b.style.setProperty('--a4-grenze', (oben - r.top + A4_NUTZHOEHE_MM * pxProMm) + 'px');
+        if (zuVoll) b.dataset.a4Zuvoll = (ueberMm / 10).toFixed(1).replace('.', ',') + ' cm';
+        else delete b.dataset.a4Zuvoll;
+        return { seite: i + 1, hoehe_mm: Math.round(hoeheMm), frei_mm: Math.round(-ueberMm) };
+      });
+    }
+    // Druckregeln in die A4-Vorschau spiegeln: Aus jeder Regel im @media print
+    // wird dieselbe Regel unter body.a4-preview. So zeigt (und misst) die
+    // Vorschau genau das Druckbild, ohne zweiten gepflegten CSS-Block.
+    // Topbar, Dialoge und Toast bleiben am Bildschirm bedienbar. Die Regeln
+    // stehen vor dem Haupt-Stylesheet: eigene body.a4-preview-Regeln
+    // (Blattrand, Trennstriche) gewinnen bei gleicher Spezifität.
+    function a4DruckSpiegeln() {
+      if (document.getElementById('a4-druck-spiegel')) return;
+      const regeln = [];
+      const sammeln = liste => {
+        for (const r of liste) {
+          if (r.type !== CSSRule.STYLE_RULE) continue;
+          const sel = r.selectorText.split(',').map(s => s.trim())
+            .filter(s => s && !/topbar|modal|#toast|a4-preview|^html\b/.test(s))
+            .map(s => /^body\b/.test(s) ? 'body.a4-preview' + s.slice(4) : 'body.a4-preview ' + s)
+            .join(', ');
+          if (sel) regeln.push(`${sel} { ${r.style.cssText} }`);
+        }
+      };
+      for (const blatt of document.styleSheets) {
+        let liste; try { liste = blatt.cssRules; } catch (e) { continue; }
+        for (const r of liste) {
+          if (r.type === CSSRule.MEDIA_RULE && /\bprint\b/.test(r.media.mediaText)
+              && !/\bscreen\b/.test(r.media.mediaText)) sammeln(r.cssRules);
+        }
+      }
+      const st = document.createElement('style');
+      st.id = 'a4-druck-spiegel';
+      st.textContent = regeln.join('\n');
+      document.head.prepend(st);
+    }
+
+    window.a4Pruefen = a4Pruefen;
+    if (document.body.dataset.a4 === 'blaetter') {
+      a4DruckSpiegeln();
+      // Nach Aufdecken von Lösungen, Schriften und Bildern neu messen
+      const neuMessen = () => requestAnimationFrame(() => a4Pruefen());
+      document.addEventListener('click', neuMessen);
+      window.addEventListener('load', neuMessen);
+      if (document.fonts) document.fonts.ready.then(neuMessen);
+    }
+
+    // --- Topbar-Aktionen ------------------------------------------------
+    document.querySelector('.topbar nav').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      switch (btn.dataset.action) {
+        case 'export':      exportJSON();    break;
+        case 'export-html': exportHTML();    break;
+        case 'import':      triggerImport(); break;
+        case 'reset':       openDialog();    break;
+        case 'preview':     setA4Preview(!document.body.classList.contains('a4-preview')); break;
+      }
+    });
+
+    // --- Initial laden --------------------------------------------------
+
+    // ADR-0020: Wenn die Datei aus einem HTML-Export stammt, übernimm den
+    // eingebetteten State in den Speicher, bevor wir laden.
+    const embedded = document.getElementById('embedded-state');
+    if (embedded && embedded.textContent.trim()) {
+      try {
+        speicherSchreiben(STORAGE_KEY, embedded.textContent);
+        // Nicht direkt Toast — kommt erst nachdem UI da ist
+        setTimeout(() => showToast('Eingebettete Antworten geladen.'), 200);
+      } catch (e) { console.warn('Embedded state load failed', e); }
+    }
+
+    // Canvas-Module initialisieren (vor writeUI, damit Pixel ankommen)
+    initAllCanvases();
+
+    const initial = loadState();
+    writeUI(initial);
+    applyRevealedState(initial._revealed || {});
+
+    // ADR-0037: Auf HTML-Share gibt es keinen Export (Antworten samt Name dürfen die Seite nicht verlassen);
+    // A4-Vorschau und Drucken bleiben. Den gespeicherten Stand holt die Seite vom Server.
+    if (AUF_HTMLSHARE) {
+      // Kein Namensfeld auf HTML-Share: Es würde mit „Eingaben speichern“ an den Server gehen.
+      const nameFeld = document.getElementById('meta-name');
+      if (nameFeld) (nameFeld.closest('.meta-field') || nameFeld).remove();
+      document.querySelectorAll('[data-action="import"],[data-action="export"],[data-action="export-html"]')
+        .forEach(b => { b.hidden = true; b.style.display = 'none'; });
+      // Hinweis für die Kinder: Code aufschreiben (Safari vergisst das Gerät nach 7 Tagen ohne Besuch)
+      if (window.HTMLShare && !HTMLShare.readOnly) {
+        const h = document.createElement('div');
+        h.className = 'box code-hinweis'; h.setAttribute('role', 'note');
+        h.textContent = '💾 Schreib dir den Code auf, den die Seite dir beim ersten Speichern zeigt. Sind deine Antworten mal weg, tipp unten rechts auf das Feld und gib den Code ein.';
+        const ziel = document.querySelector('.lernziel') || document.querySelector('main section, main');
+        if (ziel) ziel.parentNode.insertBefore(h, ziel.classList && ziel.classList.contains('lernziel') ? ziel : ziel.firstChild);
+      }
+      if (window.HTMLShare && HTMLShare.load) {
+        HTMLShare.load().then(s => {
+          if (!s || typeof s !== 'object') return;
+          Object.keys(s).forEach(k => { if (typeof s[k] === 'string') HS_STAND[k] = s[k]; });
+          const d = loadState();
+          if (Object.keys(d).length) { writeUI(d); applyRevealedState(d._revealed || {}); }
+          document.dispatchEvent(new CustomEvent('speicher-geladen'));
+        }).catch(() => {});
+      }
+    }
+    bindAutoSave();
+    updateProgress();
+
+    if (TEACHER_MODE) {
+      document.querySelectorAll('.hint-content, .solution-content').forEach(el => el.hidden = false);
+    }
+
+    // A4-Preview aus URL initialisieren
+    if (new URLSearchParams(location.search).get('layout') === 'a4') {
+      setA4Preview(true);
+    }
+
+    // ADR-0036: Auf iPad/iPhone feuert beforeunload oft nicht — beim Wegwechseln sichern
+    const sichern = () => { if (saveDot.classList.contains('dirty')) commitSave(); };
+    window.addEventListener('beforeunload', sichern);
+    window.addEventListener('pagehide', sichern);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) sichern(); });
+  </script>
+
+</body>
+</html>
