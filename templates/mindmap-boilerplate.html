@@ -1,0 +1,2296 @@
+<!DOCTYPE html>
+<!--
+  Vorlage MINDMAP (Profil concept-map, Abschnitt 7): Aufgabenstellung in #mm-auftrag bzw. MM_AUFTRAEGE.
+  Boilerplate v3.0 für HTML-Onepager im Unterricht (Design-System v4 „Schule“, ADR-0038).
+  Setzt um: ADR-0001 bis 0007, ADR-0009 bis 0013, ADR-0015, ADR-0017, ADR-0018, ADR-0022,
+  ADR-0036 (Apple-Leitlinien: iPad zuerst, iPhone danach)
+  (ADR-0008 ist durch ADR-0022 ersetzt.)
+
+  Anpassen:
+    1. <html lang="..."> ggf. ändern
+    2. <title> und <h1> in der Page-Header anpassen
+    3. ONEPAGER_SLUG im Script-Block setzen (eindeutig pro Onepager!)
+    4. UE-Label / Untertitel anpassen (Fach, Klasse, Einheit)
+    5. Lernziele in <ul> eintragen
+    6. Aufgaben-Karten kopieren und füllen
+    7. Pro Aufgabe: data-task-id eindeutig, Eingabefelder mit data-state
+    8. Numerische Antworten: data-expected="…" data-tolerance="…" optional
+    9. Quiz-Antworten: In Konsole `quizHash("b")` aufrufen → Hex-String in data-answer-hash kopieren
+   10. Vor Veröffentlichung CHECKLIST.md durchgehen
+
+  Lehrer-URL für Druck mit Lösungen: ?solutions=1
+-->
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Meine Mindmap</title>
+  <style>
+    /* ===================================================================
+       ADR-0022 — Design-Tokens
+       =================================================================== */
+    :root {
+      color-scheme: light dark;
+      /* ADR-0038 Design-System v4 „Schule“: Schulblau der St.-Ursula-Realschule, helle Grautöne,
+         flach (keine Schatten, kleine Radien), eine Schrift. Die alten Namen bleiben, damit
+         Profile, Bausteine und Beispiele weiter passen: --navy = Überschriften, --gold = Akzent. */
+      --brand:       #2460AE;   /* Schulblau (Logo, rs-stursula.de) – 6,3:1 auf Weiß */
+      --brand-dark:  #02408C;
+      --brand-wash:  #EDF2FA;
+      --navy:        #1F2933;   /* Überschriften: fast Schwarz, kein Navy mehr */
+      --navy-bg:     #2460AE;   /* Vollflächen (Hauptknopf) = Schulblau */
+      --navy-soft:   #4B5563;
+      --gold:        #2460AE;   /* Akzentlinien, Fokus, Nummern = Schulblau statt Gold */
+      --blue:        #2460AE;
+      --green:       #1E7A4C;
+      --red:         #B42318;
+
+      --bg:          #F5F6F8;
+      --bg-page:     #FFFFFF;
+      --bg-elevated: #F8F9FA;
+      --bg-info:     #EDF2FA;
+      --bg-answer:   #FFFFFF;
+      --bg-code:     #0D1117;
+      --bg-bar:      #FFFFFF;   /* Topbar */
+      --bg-head:     #F5F6F8;   /* Kopf der Seite */
+
+      --fg:          #1F2933;
+      --fg-muted:    #4B5563;
+      --fg-soft:     #6B7280;
+
+      --border:      #DCE0E5;
+      --border-soft: #ECEEF1;
+
+      --font-serif:  var(--font-sans);   /* v4: keine Serifenschrift mehr */
+      --font-sans:   -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                     "Helvetica Neue", Arial, sans-serif,
+                     "Apple Color Emoji", "Segoe UI Emoji";
+      --font-mono:   ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+                     "Liberation Mono", monospace;
+
+      /* ADR-0036: Skala nach den iOS-Textstilen, relativ zur Grundschrift (1rem = 17 px
+         am iPad in Standardgröße, folgt der dort eingestellten Textgröße). Druck: eigene pt-Werte. */
+      --fs-base: 1rem;      /* Body 17 */
+      --fs-sm:   .882rem;   /* Subhead 15 */
+      --fs-xs:   .765rem;   /* Footnote 13 — kleinste Stufe, nichts darunter */
+      --fs-lg:   1.176rem;  /* Title 3 20 */
+      --fs-h3:   1.176rem;  /* Title 3 20 */
+      --fs-h2:   1.294rem;  /* Title 2 22 */
+      --fs-h1:   clamp(1.647rem, 1.2rem + 2vw, 2rem); /* Title 1 28 bis Large Title 34 */
+      --fs-input: max(1rem, 16px); /* unter 16 px zoomt Safari auf dem iPhone ins Feld */
+      --tap: 44px;          /* Mindest-Tippfläche 44 × 44 */
+      --lh-body: 1.65; --lh-heading: 1.25;
+
+      --space-1: 4px;  --space-2: 8px;  --space-3: 12px;
+      --space-4: 16px; --space-5: 20px; --space-6: 24px;
+      --space-8: 32px; --space-10: 40px;
+
+      --radius-sm: 2px; --radius-md: 3px; --radius-lg: 4px;   /* v4: eckiger */
+      --shadow-sm: none;
+      --shadow-md: none;                                         /* v4: flach */
+      --shadow-lg: 0 8px 32px rgba(0,0,0,.16);                   /* nur Dialoge */
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --brand: #7AA7E6; --brand-dark: #A9C6F0; --brand-wash: #1E2A3B;
+        --navy: #E8EAED; --navy-bg: #2F6BBE; --navy-soft: #C3C9D2; --gold: #7AA7E6;
+        --blue: #7AA7E6; --green: #5DBA85;     --red:  #F0928A;
+        --bg: #17191C; --bg-page: #1F2226; --bg-elevated: #262A2F;
+        --bg-info: #1E2A3B; --bg-answer: #1F2226; --bg-bar: #1F2226; --bg-head: #262A2F;
+        --fg: #E8EAED; --fg-muted: #B8BEC6; --fg-soft: #9CA3AE;
+        --border: #3D434B; --border-soft: #2C3036;
+      }
+    }
+    /* ADR-0036: „Kontrast erhöhen“ am iPad → kräftigere Fassung beider Modi */
+    @media (prefers-contrast: more) {
+      :root { --fg-muted: #30353C; --fg-soft: #4B5563; --navy-soft: #1F2933;
+              --border: #7D8590; --blue: #02408C; --brand: #02408C; --gold: #02408C;
+              --green: #0F5033; --red: #8A1C12; }
+    }
+    @media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+      :root { --fg: #ffffff; --fg-muted: #D6DAE0; --fg-soft: #C4CBD8; --navy: #ffffff;
+              --navy-soft: #D0D9EF; --border: #8A8A8A; --blue: #A9C6F0; --brand: #A9C6F0;
+              --gold: #A9C6F0; --green: #8BD6AB; --red: #F5B0A8; }
+    }
+
+    /* ===================================================================
+       Reset / Base
+       =================================================================== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; font-size: 106.25%; /* 17 px */ }
+    /* ADR-0036: Dynamic Type — nur iPad/iPhone (macOS-Safari liefert hier 13 px) */
+    @supports (-webkit-touch-callout: none) {
+      html { font: -apple-system-body; }
+    }
+    body {
+      margin: 0;
+      padding-top:    env(safe-area-inset-top, 0);
+      padding-left:   env(safe-area-inset-left, 0);
+      padding-right:  env(safe-area-inset-right, 0);
+      padding-bottom: env(safe-area-inset-bottom, 0);
+      font-family: var(--font-sans);
+      font-size:   var(--fs-base);
+      line-height: var(--lh-body);
+      color: var(--fg); background: var(--bg);
+    }
+    h1, h2, h3 {
+      font-family: var(--font-sans); font-weight: 650;
+      line-height: var(--lh-heading); color: var(--navy);
+      margin: var(--space-6) 0 var(--space-3);
+    }
+    h1 { font-size: var(--fs-h1); margin-top: 0; }
+    h2 { font-size: var(--fs-h2); border-bottom: 1px solid var(--border); padding-bottom: var(--space-2); }
+    h3 { font-size: var(--fs-h3); }
+    p { margin: 0 0 var(--space-3); }
+    p:last-child { margin-bottom: 0; }
+    img, svg { max-width: 100%; height: auto; }
+    code, .code { font-family: var(--font-mono); }
+    code { background: var(--bg-elevated); padding: 1px 6px; border-radius: var(--radius-sm); }
+    a { color: var(--blue); }
+
+    *:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: var(--radius-sm); }
+    /* ADR-0036: Tippen gibt sofort Rückmeldung; Hover-Effekte nur mit Maus/Trackpad */
+    button, .btn, [role="button"], .quiz-option, .check { -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation; }
+    button:active, .btn:active { filter: brightness(.9); transform: scale(.98); }
+    @media (hover: none) { button:hover, .btn:hover { transform: none !important; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+    .visually-hidden {
+      position: absolute !important;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0,0,0,0);
+      white-space: nowrap; border: 0;
+    }
+
+    /* ===================================================================
+       ADR-0005 + ADR-0017 — Topbar mit Save-Status und Fortschritt (ADR-0012)
+       =================================================================== */
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--bg-bar); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-2) var(--space-5);
+      min-height: 56px;
+      flex-wrap: wrap;
+    }
+    .topbar__brand { display: flex; align-items: center; gap: var(--space-3);
+                     flex: 1 1 auto; min-width: 0; flex-wrap: wrap; }
+    .topbar__title { color: var(--brand); font-size: var(--fs-sm); font-weight: 700;
+                     letter-spacing: 0.06em; text-transform: uppercase;
+                     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .save-status { display: flex; align-items: center; gap: var(--space-2);
+                   font-size: var(--fs-xs); color: var(--fg-soft); font-style: italic; }
+    .save-dot { width: 8px; height: 8px; border-radius: 50%;
+                background: var(--green); transition: background .25s; }
+    .save-dot.dirty { background: #B7791F; }
+
+    /* ADR-0012 — Fortschrittsbalken im Topbar */
+    .progress { display: flex; align-items: center; gap: var(--space-2);
+                font-size: var(--fs-xs); color: var(--fg-soft); }
+    .progress__bar { width: 80px; height: 6px;
+                     background: var(--border-soft);
+                     border-radius: 0; overflow: hidden; }
+    .progress__fill { display: block; height: 100%; width: 0%;
+                      background: var(--brand);
+                      transition: width .4s; }
+
+    .topbar nav { display: flex; gap: var(--space-2); flex-shrink: 0; }
+    .tb-btn {
+      display: inline-flex; align-items: center; gap: var(--space-2);
+      min-height: var(--tap); min-width: var(--tap); padding: 0 var(--space-4);
+      border-radius: var(--radius-md); border: 1px solid var(--border);
+      background: var(--bg-page); color: var(--fg);
+      font: inherit; font-size: var(--fs-sm); font-weight: 600;
+      cursor: pointer; transition: background .18s, transform .18s;
+    }
+    @media (hover: hover) { .tb-btn:hover { border-color: var(--brand); color: var(--brand); } }
+    .tb-btn--reset { background: transparent; color: var(--fg-muted); font-weight: 500; }
+    @media (hover: hover) { .tb-btn--reset:hover { color: var(--red); border-color: var(--red); } }
+    @media (max-width: 600px) { .tb-btn .label { display: none; } }
+    /* Handy hochkant: Leiste in einer Zeile (≈ 52 px statt drei Zeilen) */
+    @media (max-width: 600px) {
+      .topbar { flex-wrap: nowrap; gap: var(--space-2); min-height: 0;
+                padding: 4px var(--space-3); }
+      .topbar__brand { flex-wrap: nowrap; gap: var(--space-2); }
+      .topbar__title { flex: 0 1 auto; min-width: 0; font-size: var(--fs-xs); letter-spacing: .04em; }
+      .save-status { gap: 0; }                          /* nur der Punkt; Text bleibt für Vorleser */
+      .save-status > :not(.save-dot) { position: absolute; width: 1px; height: 1px;
+                                       overflow: hidden; clip: rect(0 0 0 0); }
+      .progress { flex-shrink: 0; }
+      .progress__bar { display: none; }                  /* Zahl reicht */
+      .topbar nav { gap: 4px; }
+      .tb-btn { padding: 0; justify-content: center; width: var(--tap); }
+      .tb-btn > [aria-hidden="true"] { font-size: 1.1rem; }
+    }
+
+    /* ===================================================================
+       Page-Container und Header
+       =================================================================== */
+    .page {
+      max-width: 860px; margin: var(--space-8) auto var(--space-10);
+      background: var(--bg-page); border-radius: var(--radius-lg);
+      border: 1px solid var(--border); overflow: hidden;
+    }
+    @media (max-width: 720px) {
+      .page { margin: 0; border-radius: 0; border: 0; }
+    }
+    .page-header { background: var(--bg-head);
+                   padding: var(--space-6) var(--space-8) var(--space-5);
+                   border-bottom: 3px solid var(--brand); color: var(--fg); }
+    .page-header h1 { color: var(--navy); margin: 0 0 var(--space-3); }
+    .ue-label { display: block; font-size: var(--fs-xs);
+                letter-spacing: 0.18em; text-transform: uppercase;
+                color: var(--brand); margin-bottom: var(--space-1); font-weight: 600; }
+
+    .meta-row { display: flex; flex-wrap: wrap; gap: var(--space-6); margin-top: var(--space-3); }
+    .meta-field { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+    .meta-field label { font-size: var(--fs-xs); color: var(--fg-muted);
+                        font-weight: 600; letter-spacing: 0.05em;
+                        text-transform: uppercase; white-space: nowrap; }
+    .meta-field input { background: transparent; border: 0;
+                        border-bottom: 1px solid var(--border);
+                        color: var(--fg); font: inherit; font-size: var(--fs-input);
+                        padding: 2px var(--space-2); min-width: 0; min-height: var(--tap);
+                        outline: none; }
+    .meta-field input:focus { border-bottom-color: var(--brand); }
+
+    .content { padding: var(--space-6) var(--space-8) var(--space-8); }
+    @media (max-width: 600px) {
+      .page-header { padding: var(--space-5) var(--space-4) var(--space-4); }
+      .content     { padding: var(--space-5) var(--space-4) var(--space-6); }
+    }
+    .prose { max-width: 65ch; }
+    @media (max-width: 600px) {                          /* Handy: Kopf kompakt */
+      .page-header { padding: var(--space-4) var(--space-4) var(--space-3); }
+      .page-header h1 { margin-bottom: var(--space-2); }
+      .meta-row { gap: var(--space-2) var(--space-4); margin-top: var(--space-2); }
+      .meta-field input { width: 9em; }
+    }
+
+    /* ===================================================================
+       ADR-0015 — Inhalts-Boxen
+       =================================================================== */
+    .box { border: 1px solid var(--border-soft); border-left-width: 4px;
+           border-radius: 0 var(--radius-md) var(--radius-md) 0;
+           padding: var(--space-3) var(--space-5); margin: var(--space-4) 0; }
+    .box-title { display: block; font-size: var(--fs-sm); font-weight: 700;
+                 letter-spacing: 0.05em; text-transform: uppercase;
+                 margin-bottom: var(--space-2); }
+    .box ul, .box ol { margin: 0; padding-left: 1.2em; }
+    .lernziel { background: var(--bg-info); border-left-color: var(--blue); }
+    .code-hinweis { background: rgba(127,127,127,.12); border-left-color: var(--fg-muted); font-size: var(--fs-sm); color: var(--fg); }
+    @media print { .code-hinweis { display: none; } }
+    .lernziel .box-title { color: var(--blue); }
+    .merke    { background: var(--bg-elevated); border-left-color: var(--brand); }
+    .merke    .box-title { color: var(--navy); }
+    .info     { background: var(--bg-info); border-left-color: var(--blue); }
+    .info     .box-title { color: var(--blue); }
+    .tipp     { background: #F1F8F4; border-left-color: var(--green); }
+    .tipp     .box-title { color: var(--green); }
+    .warn     { background: #FDF2F1; border-left-color: var(--red); }
+    .warn     .box-title { color: var(--red); }
+    @media (prefers-color-scheme: dark) {
+      .merke { background: var(--bg-elevated); }
+      .tipp  { background: #16251C; }
+      .warn  { background: #2B1A18; }
+    }
+
+    /* ===================================================================
+       ADR-0018 — Aufgaben-Karten + ADR-0012 Status-Punkt
+       =================================================================== */
+    .aufgabe { border: 1px solid var(--border); border-top: 3px solid var(--brand);
+               border-radius: 0 0 var(--radius-md) var(--radius-md);
+               margin: var(--space-6) 0; background: var(--bg-page);
+               overflow: hidden; break-inside: avoid; page-break-inside: avoid; }
+    .aufgabe__header { display: flex; align-items: center; gap: var(--space-3);
+                       padding: var(--space-3) var(--space-5);
+                       background: var(--bg-elevated);
+                       border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .aufgabe__nr { background: var(--brand); color: #fff;
+                   font-weight: 700; font-size: var(--fs-sm); letter-spacing: 0.02em;
+                   padding: 2px var(--space-3); border-radius: var(--radius-sm); white-space: nowrap; }
+    @media (prefers-color-scheme: dark) { .aufgabe__nr { background: #2F6BBE; } }
+    .aufgabe__titel { margin: 0; font-family: var(--font-sans);
+                      font-size: var(--fs-h3); color: var(--navy);
+                      font-weight: 650; line-height: 1.3; border: 0; padding: 0; }
+    .aufgabe__status { width: 12px; height: 12px; border-radius: 50%;
+                       border: 2px solid var(--border); margin-left: auto;
+                       background: transparent; transition: background .25s, border-color .25s; }
+    .aufgabe__status[data-status="filled"] { background: var(--green); border-color: var(--green); }
+    .aufgabe__body { padding: var(--space-5); }
+    .aufgabe__body > :first-child { margin-top: 0; }
+    .aufgabe__body > :last-child  { margin-bottom: 0; }
+
+    /* ===================================================================
+       Formularelemente
+       =================================================================== */
+    label { display: block; font-weight: 600; margin-bottom: var(--space-1); color: var(--navy-soft); }
+    input[type="text"], input[type="number"], textarea {
+      width: 100%; font: inherit; font-size: var(--fs-input); color: var(--fg);
+      background: var(--bg-answer);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: var(--space-2) var(--space-3); min-height: 44px; outline: none;
+    }
+    input[type="text"]:focus, input[type="number"]:focus, textarea:focus {
+      border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand);
+    }
+    textarea { min-height: 6.5em; resize: vertical; line-height: 1.6; } /* Platz für Scribble */
+    ::placeholder { color: var(--fg-muted); opacity: .8; }
+    .field { margin-bottom: var(--space-3); }
+    .hint  { font-size: var(--fs-sm); color: var(--fg-muted); margin-top: var(--space-1); }
+    .check { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 0;
+             min-height: var(--tap); position: relative; }
+    .check input[type="checkbox"] { width: 24px; height: 24px; accent-color: var(--green);
+                                    margin: 0; flex-shrink: 0; }
+    .check label { font-weight: 400; margin: 0; color: var(--fg); flex: 1; cursor: pointer;
+                   min-height: var(--tap); display: flex; align-items: center; }
+
+    /* ===================================================================
+       ADR-0011 — Selbst-Korrektur-Feedback
+       =================================================================== */
+    .feedback {
+      display: inline-block;
+      margin-top: var(--space-1);
+      font-size: var(--fs-sm);
+      padding: 2px var(--space-2);
+      border-radius: var(--radius-sm);
+      min-height: 1.4em;
+    }
+    .feedback.is-ok   { color: var(--green); background: rgba(26,107,69,.08); }
+    .feedback.is-nope { color: var(--navy-soft); background: rgba(232,168,56,.10); }
+    .feedback-link {
+      background: none; border: 0; padding: 0; margin-left: var(--space-2);
+      color: var(--blue); text-decoration: underline; cursor: pointer; font: inherit;
+    }
+
+    /* ===================================================================
+       ADR-0010 — Lösungs-Hürde (Tipp + Lösung)
+       =================================================================== */
+    .reveal-actions {
+      display: flex; gap: var(--space-3); margin-top: var(--space-3); flex-wrap: wrap;
+    }
+    .reveal-btn {
+      display: inline-flex; align-items: center; gap: var(--space-2);
+      min-height: var(--tap); padding: 0 var(--space-4);
+      border: 1px solid var(--border);
+      background: var(--bg-page); color: var(--navy-soft);
+      border-radius: var(--radius-md); font: inherit; font-size: var(--fs-sm);
+      cursor: pointer;
+    }
+    @media (hover: hover) { .reveal-btn:hover { background: var(--bg-elevated); } }
+    /* ADR-0038/Apple: Rot nur für Löschen/Zurücksetzen und „falsch“ – die Lösung ist kein Löschen.
+       Ein Hauptknopf je Bereich (gefüllt, Schulblau), alle anderen gleich groß mit Rahmen. */
+    .reveal-btn--solution { color: var(--navy-soft); }
+
+    .hint-content, .solution-content {
+      margin-top: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-md);
+      border-left: 3px solid var(--gold);
+      background: var(--bg-elevated);
+      font-size: var(--fs-base);
+    }
+    .solution-content { border-left-color: var(--green); background: var(--bg-elevated); }
+    .solution-content strong { color: var(--navy); }
+
+    /* ===================================================================
+       ADR-0013 — Quiz
+       =================================================================== */
+    .quiz-frage {
+      border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: var(--space-3) var(--space-5);
+      margin: var(--space-4) 0;
+      background: var(--bg-page);
+    }
+    .quiz-frage > p:first-child { font-weight: 600; color: var(--navy); margin-bottom: var(--space-2); }
+    .quiz-option {
+      display: flex; align-items: center; gap: var(--space-3);
+      padding: 0 var(--space-2); margin: var(--space-1) 0;
+      border-radius: var(--radius-sm); cursor: pointer; min-height: var(--tap);
+    }
+    @media (hover: hover) { .quiz-option:hover { background: var(--bg-info); } }
+    .quiz-option:has(input:checked) { background: var(--bg-info); }
+    .quiz-option input[type="radio"] { width: 24px; height: 24px; margin: 0;
+                                       accent-color: var(--blue); flex-shrink: 0; }
+    /* Die ganze Zeile ist die Tippfläche (Label füllt sie aus) */
+    .quiz-option label { margin: 0; font-weight: 400; flex: 1; cursor: pointer; color: var(--fg);
+                         min-height: var(--tap); display: flex; align-items: center; }
+    .quiz-frage.quiz-wrong { border-color: var(--red); }
+    .quiz-frage.quiz-correct { border-color: var(--green); background: #F0F8F2; }
+    @media (prefers-color-scheme: dark) {
+      .quiz-frage.quiz-correct { background: #14241a; }
+    }
+    .quiz-feedback { font-size: var(--fs-sm); color: var(--fg-muted);
+                     margin-top: var(--space-2); padding-top: var(--space-2);
+                     border-top: 1px solid var(--border-soft); }
+
+    /* ===================================================================
+       ADR-0012 — Sektion-Abschluss-Marker
+       =================================================================== */
+    .abschnitt-fertig {
+      text-align: center;
+      background: var(--bg-info);
+      border: 1px solid var(--gold);
+      border-radius: var(--radius-md);
+      padding: var(--space-3) var(--space-5);
+      font-weight: 600; color: var(--navy);
+      margin: var(--space-5) 0;
+      opacity: 0; transform: translateY(-4px);
+      transition: opacity .4s, transform .4s;
+    }
+    .abschnitt-fertig.show { opacity: 1; transform: translateY(0); }
+    @media (prefers-reduced-motion: reduce) {
+      .abschnitt-fertig { transition: none; transform: none; }
+    }
+
+    /* ===================================================================
+       ADR-0004 — Modals (Reset + Solution-Confirm)
+       =================================================================== */
+    .modal[hidden] { display: none; }
+    .modal {
+      position: fixed; inset: 0; z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      padding: var(--space-4); background: rgba(0,0,0,.55);
+    }
+    .modal__panel {
+      background: var(--bg-page); color: var(--fg);
+      border-radius: var(--radius-lg); border-top: 3px solid var(--brand);
+      max-width: 480px; width: 100%; max-height: calc(100dvh - 2 * var(--space-4)); overflow: auto;
+      padding: var(--space-6); box-shadow: var(--shadow-lg);
+    }
+    .modal__panel h2 { margin-top: 0; border: 0; padding: 0; }
+    /* ADR-0036: Ebene über der Seite ist im Dunkeln heller (elevated) */
+    @media (prefers-color-scheme: dark) { .modal__panel { background: var(--bg-elevated); } }
+    .modal__actions { display: flex; gap: var(--space-3); justify-content: flex-end;
+                      margin-top: var(--space-6); flex-wrap: wrap; }
+    .btn { min-height: 44px; padding: 0 var(--space-5);
+           border-radius: var(--radius-md); border: 1px solid var(--border);
+           background: var(--bg-page); color: var(--fg);
+           font: inherit; font-weight: 600; cursor: pointer; }
+    .btn--primary { background: var(--navy-bg); color: #fff; border-color: var(--navy-bg); }
+    .btn--danger  { background: var(--bg-page); color: var(--red); border-color: var(--red); }
+
+    /* ===================================================================
+       ADR-0017 — Toast
+       =================================================================== */
+    #toast {
+      position: fixed; bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+      right: calc(var(--space-6) + env(safe-area-inset-right, 0px));
+      background: #1F2933; color: #fff;
+      padding: var(--space-3) var(--space-5);
+      border-radius: var(--radius-md);
+      border-left: 4px solid var(--brand);
+      box-shadow: var(--shadow-lg);
+      font-size: var(--fs-sm); max-width: 320px;
+      opacity: 0; transform: translateY(10px);
+      transition: opacity .25s, transform .25s;
+      pointer-events: none; z-index: 9999;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    #toast.toast--error { border-left-color: var(--red); }
+
+    /* ===================================================================
+       ADR-0019 — Canvas-Stift-Modul (OPTIONAL)
+       Entferne diesen Block UND den canvas-bezogenen JS-Block, wenn dein
+       Onepager keine Stift-Eingabe braucht.
+       =================================================================== */
+    .canvas-wrap { margin: var(--space-3) 0; }
+    .canvas-tools {
+      display: flex; flex-wrap: wrap; gap: var(--space-2);
+      padding: var(--space-2);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-bottom: 0;
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+      align-items: center;
+    }
+    .canvas-tool, .canvas-clear, .canvas-size, .canvas-color, .canvas-undo, .canvas-redo {
+      min-height: var(--tap); min-width: var(--tap); padding: var(--space-1) var(--space-3);
+      border: 1px solid var(--border);
+      background: var(--bg-page); color: var(--fg);
+      border-radius: var(--radius-sm);
+      cursor: pointer; font: inherit; font-size: var(--fs-sm);
+    }
+    .canvas-tool[aria-pressed="true"],
+    .canvas-size[aria-pressed="true"] {
+      background: var(--navy-bg); color: #fff; border-color: var(--navy-bg);
+    }
+    /* Farbpunkt sichtbar 28 px, Tippfläche 44 px (Innenabstand, Hintergrund nur im Inhalt) */
+    .canvas-color {
+      width: var(--tap); height: var(--tap); padding: 6px;
+      border-radius: 50%; border: 2px solid transparent; background-clip: content-box !important;
+    }
+    .canvas-color[aria-pressed="true"] { border-color: var(--gold); }
+    .canvas-undo:disabled, .canvas-redo:disabled { opacity: .4; cursor: default; }
+    .canvas-colors, .canvas-sizes { display: flex; gap: var(--space-1); align-items: center; }
+    .canvas-clear { color: var(--red); border-color: var(--red); margin-left: auto; }
+
+    .canvas-wrap canvas {
+      display: block; width: 100%; max-width: 100%;
+      border: 1px solid var(--border); border-top: 0;
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+      touch-action: none;
+      cursor: crosshair;
+      background: #fff;
+    }
+    /* Hintergrund-Pattern */
+    .canvas-wrap canvas[data-background="lineatur"] {
+      background-image: repeating-linear-gradient(
+        transparent, transparent 23px, var(--border-soft) 23px, var(--border-soft) 24px);
+    }
+    .canvas-wrap canvas[data-background="karo-5mm"] {
+      background-image:
+        linear-gradient(to right,  var(--border-soft) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--border-soft) 1px, transparent 1px);
+      background-size: 18.9px 18.9px;
+    }
+    .canvas-wrap canvas[data-background="punkt-raster"] {
+      background-image: radial-gradient(var(--border) 1px, transparent 1.5px);
+      background-size: 16px 16px;
+    }
+
+    @media print {
+      .canvas-tools { display: none !important; }
+      .canvas-wrap canvas { border: 0.5pt solid #000; border-radius: 0; }
+    }
+    body.a4-preview .canvas-tools { display: none; }
+    body.a4-preview .canvas-wrap canvas { border: 0.5pt solid #000; border-radius: 0; }
+    /* ===================================================================
+       /Canvas-Stift-Modul
+       =================================================================== */
+
+    /* ===================================================================
+       Seitenumbruch-Hinweis
+       =================================================================== */
+    .page-break-hint { border: 0; border-top: 2px dashed var(--border);
+                       margin: var(--space-8) 0 var(--space-5);
+                       position: relative; height: 0; }
+    .page-break-hint::after {
+      content: 'Seitenumbruch beim Drucken';
+      position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+      background: var(--bg-page); color: var(--fg-muted);
+      font-size: var(--fs-xs); padding: 0 var(--space-3);
+    }
+
+    /* ===================================================================
+       ADR-0023 — A4-Druck-Layout
+       Wird identisch im @media print (echter Druck) UND in body.a4-preview
+       (Bildschirm-Vorschau) verwendet. Zwei separate Selektor-Blöcke, weil
+       Media-Queries und Klassen-Selektoren nicht kombinierbar sind. Beim
+       Ändern: BEIDE Blöcke pflegen.
+       =================================================================== */
+
+    /* --- 1. ECHTER DRUCK ----------------------------------------------- */
+    @media print {
+      @page { size: A4 portrait; margin: 18mm; }
+
+      html, body { background: #fff; }
+      body {
+        color: #000;
+        font-size: 10.5pt;
+        line-height: 1.4;
+        orphans: 3; widows: 3;
+      }
+
+      /* Bildschirm-Chrome ausblenden */
+      .topbar, .modal, #toast, .no-print,
+      .reveal-actions, .feedback, .save-status, .progress { display: none !important; }
+
+      .page {
+        max-width: 100%; width: 100%;
+        margin: 0; padding: 0;
+        border-radius: 0; box-shadow: none;
+        background: #fff; overflow: visible;
+      }
+
+      .page-header {
+        background: #fff; color: #000;
+        border-bottom: 1.5pt solid #000;
+        padding: 0 0 6pt; margin-bottom: 10pt;
+      }
+      .page-header h1 { color: #000; font-size: 18pt; margin: 0 0 4pt; }
+      .ue-label { color: #000; font-size: 8pt; letter-spacing: 0.12em; }
+      .meta-field { gap: 4pt; }
+      .meta-field label { color: #000; font-size: 8pt; }
+      .meta-field input { color: #000; border-bottom-color: #000;
+                          font-size: 10pt; min-height: 0; padding: 1pt 2pt; }
+
+      .content { padding: 0; }
+      .prose { max-width: none; }
+
+      h1 { font-size: 18pt; color: #000; }
+      h2 { font-size: 14pt; color: #000;
+           border-bottom: 1pt solid #000;
+           padding-bottom: 3pt; margin-top: 14pt; }
+      h3 { font-size: 12pt; color: #000; }
+      p, li { font-size: 10.5pt; }
+
+      h1, h2, h3 { break-after: avoid; page-break-after: avoid; }
+      .aufgabe, .box, .quiz-frage, figure, table, .field,
+      .hint-content, .solution-content {
+        break-inside: avoid; page-break-inside: avoid;
+      }
+
+      /* Boxen — alle monochrom */
+      .box { background: #fff; border: 0.5pt solid #000;
+             border-left: 2pt solid #000; padding: 5pt 9pt;
+             margin: 8pt 0; border-radius: 0; }
+      .box-title { color: #000 !important; font-size: 8pt; }
+
+      /* Aufgaben-Karten */
+      .aufgabe { border: 0.5pt solid #000; border-top: 1.5pt solid #000;
+                 margin: 10pt 0; border-radius: 0; }
+      .aufgabe__header { background: #fff; border-bottom: 0.5pt solid #000;
+                         padding: 4pt 8pt; gap: 6pt; }
+      .aufgabe__nr { background: #fff; color: #000;
+                     border: 0.5pt solid #000; font-size: 9pt;
+                     padding: 1pt 6pt; }
+      .aufgabe__titel { font-size: 11pt; color: #000; }
+      .aufgabe__status { display: none; }
+      .aufgabe__body { padding: 6pt 8pt; }
+
+      /* Quiz */
+      .quiz-frage { border: 0.5pt solid #000; padding: 6pt 9pt;
+                    margin: 6pt 0; background: #fff; border-radius: 0; }
+      .quiz-frage.quiz-correct { border-color: #000; background: #fff; }
+      .quiz-option { padding: 1pt; min-height: 0; }
+      .quiz-feedback { font-size: 9pt; }
+
+      /* Eingabefelder */
+      label { color: #000; font-size: 9pt; margin-bottom: 2pt; }
+      input[type="text"], input[type="number"], textarea {
+        background: #fff; border: 0.5pt solid #000;
+        border-left: 0.5pt solid #000; color: #000;
+        min-height: 0; padding: 2pt 4pt; border-radius: 0;
+      }
+      textarea { min-height: 40pt; }
+      .check input[type="checkbox"] { width: 11pt; height: 11pt; }
+      .hint { font-size: 9pt; color: #444; }
+
+      /* Lösungen drucken nur, wenn aufgedeckt */
+      .hint-content[hidden], .solution-content[hidden] { display: none; }
+      .hint-content, .solution-content {
+        background: #fff; border: 0.5pt solid #000;
+        border-left: 1pt solid #000;
+        padding: 4pt 8pt; margin-top: 6pt;
+        font-size: 10pt; border-radius: 0;
+      }
+
+      /* Echter Seitenumbruch */
+      .page-break-hint { break-after: page; page-break-after: always;
+                         border: 0; margin: 0; height: 0; }
+      .page-break-hint::after { display: none; }
+
+      .abschnitt-fertig { display: none; }
+
+      a[href^="http"]::after {
+        content: " (" attr(href) ")";
+        font-size: 8pt; color: #444;
+      }
+    }
+
+    /* --- 2. A4-VORSCHAU AUF BILDSCHIRM (?layout=a4 / Toggle) ----------- */
+    body.a4-preview {
+      background: #888;
+      padding: 1cm 0;
+    }
+    body.a4-preview .page {
+      width: 210mm;
+      max-width: 100%;
+      min-height: 297mm;
+      margin: 1cm auto;
+      padding: 18mm;
+      background: #fff;
+      box-shadow: 0 4px 24px rgba(0,0,0,.4);
+      border-radius: 0;
+      color: #000;
+      font-size: 10.5pt;
+      line-height: 1.4;
+    }
+    body.a4-preview .page-header {
+      background: #fff; color: #000;
+      margin: -18mm -18mm 10mm;
+      padding: 12mm 18mm 6pt;
+      border-bottom: 1.5pt solid #000;
+      border-radius: 0;
+    }
+    body.a4-preview .page-header h1 { color: #000; font-size: 18pt; }
+    body.a4-preview .ue-label { color: #000; }
+    body.a4-preview .meta-field label { color: #000; }
+    body.a4-preview .meta-field input { color: #000; border-bottom-color: #000; }
+    body.a4-preview .content { padding: 0; }
+    body.a4-preview .prose { max-width: none; }
+
+    body.a4-preview h1 { font-size: 18pt; color: #000; }
+    body.a4-preview h2 { font-size: 14pt; color: #000;
+                         border-bottom: 1pt solid #000; padding-bottom: 3pt; }
+    body.a4-preview h3 { font-size: 12pt; color: #000; }
+
+    body.a4-preview .box { background: #fff; border: 0.5pt solid #000;
+                           border-left: 2pt solid #000; border-radius: 0;
+                           padding: 5pt 9pt; }
+    body.a4-preview .box-title { color: #000 !important; }
+
+    body.a4-preview .aufgabe { border: 0.5pt solid #000;
+                               border-top: 1.5pt solid #000; border-radius: 0;
+                               background: #fff; }
+    body.a4-preview .aufgabe__header { background: #fff;
+                                       border-bottom: 0.5pt solid #000;
+                                       padding: 4pt 8pt; }
+    body.a4-preview .aufgabe__nr { background: #fff; color: #000;
+                                   border: 0.5pt solid #000; }
+    body.a4-preview .aufgabe__titel { color: #000; }
+    body.a4-preview .aufgabe__status { display: none; }
+    body.a4-preview .aufgabe__body { padding: 6pt 8pt; }
+
+    body.a4-preview .quiz-frage { border: 0.5pt solid #000;
+                                  background: #fff; border-radius: 0; }
+    body.a4-preview label { color: #000; }
+    body.a4-preview input[type="text"],
+    body.a4-preview input[type="number"],
+    body.a4-preview textarea {
+      background: #fff; border: 0.5pt solid #000;
+      border-left: 0.5pt solid #000; color: #000;
+      border-radius: 0;
+    }
+
+    body.a4-preview .hint-content,
+    body.a4-preview .solution-content {
+      background: #fff; border: 0.5pt solid #000;
+      border-left: 1pt solid #000; border-radius: 0;
+    }
+
+    body.a4-preview .page-break-hint {
+      border-top: 1px dashed #000;
+      margin: 12mm -18mm;
+      position: relative;
+    }
+    body.a4-preview .page-break-hint::after {
+      content: '↓ neue A4-Seite ↓';
+      background: #888; color: #fff;
+      font-size: var(--fs-xs);
+      padding: 2px 8px;
+    }
+
+    body.a4-preview .abschnitt-fertig,
+    body.a4-preview .reveal-actions,
+    body.a4-preview .feedback { display: none !important; }
+
+    /* In Preview: Lösungen wie im Druck — nur sichtbar wenn aufgedeckt */
+    body.a4-preview .hint-content[hidden],
+    body.a4-preview .solution-content[hidden] { display: none; }
+
+    /* Topbar-Button "A4-Vorschau" Active-State */
+    .tb-btn--preview.is-active {
+      background: var(--brand); color: #fff; border-color: var(--brand);
+    }
+    .tb-btn--preview.is-active:hover { background: var(--brand-dark); color: #fff; }
+    @media (prefers-color-scheme: dark) { .tb-btn--preview.is-active { background: #2F6BBE; } }
+
+    /* ===================================================================
+       Mindmap-Werkzeug (Profil concept-map, freie Knoten, ADR-0019 ersetzt durch SVG-Linien)
+       =================================================================== */
+    .mm-werkzeug { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-end;
+                   margin-bottom: var(--space-3); }
+    .mm-label { flex: 1 1 16rem; margin: 0; }
+    .mm-label input { margin-top: var(--space-1); font-weight: 400; }
+    .mm-knoepfe { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+    .mm-knoepfe .btn[disabled] { opacity: .45; }
+    .mm-board { overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-sm);
+                background: var(--bg-elevated); -webkit-overflow-scrolling: touch; }
+    .mm-svg { display: block; width: 100%; min-width: 44rem; height: auto; user-select: none;
+              -webkit-user-select: none; }
+    .mm-knoten { cursor: grab; touch-action: none; }
+    .mm-knoten:focus { outline: none; }
+    .mm-knoten .mm-form { stroke-width: 2; }
+    .mm-knoten .mm-rahmen { fill: none; stroke: none; }
+    .mm-knoten.tief .mm-form { fill: var(--bg-page); }
+    .mm-knoten.tief text { fill: var(--fg); }
+    .mm-knoten text { font-family: var(--font-sans); font-size: 20px; font-weight: 600; pointer-events: none; }
+    .mm-knoten.wurzel text { font-size: 26px; font-weight: 700; }
+    .mm-knoten .leer { fill-opacity: .7; font-style: italic; font-weight: 400; }
+    .mm-knoten.gewaehlt .mm-rahmen { stroke: var(--brand); stroke-width: 3;
+                                     stroke-dasharray: 6 4; }
+    .mm-knoten:focus-visible .mm-rahmen { stroke: var(--brand); stroke-width: 3; }
+    .mm-linie { fill: none; stroke-linecap: round; }
+    /* Umhängen: gezogener Ast durchscheinend, Ziel dick umrandet */
+    .mm-knoten.zieht { opacity: .6; }
+    .mm-knoten.ziel .mm-rahmen { stroke: var(--brand); stroke-width: 6; }
+    .mm-ansage { min-height: 1.6em; margin: var(--space-2) 0 0; font-weight: 600; }
+    .mm-auftrag { margin-bottom: var(--space-4); }
+    .mm-auftrag ol { margin: var(--space-2) 0 0; }
+    @media print {
+      .mm-board { overflow: visible; border: 0; background: none; }
+      .mm-svg { min-width: 0; }
+      .mm-rahmen { display: none; }
+    }
+    body.a4-preview .mm-board { overflow: visible; border: 0; background: none; }
+    body.a4-preview .mm-svg { min-width: 0; }
+    body.a4-preview .mm-rahmen { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar__brand">
+      <span class="topbar__title">Meine Mindmap</span>
+      <span class="save-status" role="status" aria-live="polite">
+        <span class="save-dot" id="save-dot" aria-hidden="true"></span>
+        <span id="save-label">Gespeichert</span>
+      </span>
+      <span class="progress" aria-label="Fortschritt">
+        <span class="progress__bar"><span class="progress__fill" id="progress-fill"></span></span>
+        <span class="progress__label" id="progress-label">0 / 0</span>
+      </span>
+    </div>
+    <nav aria-label="Onepager-Aktionen">
+      <button type="button" class="tb-btn tb-btn--preview" data-action="preview"
+              title="A4-Druck-Vorschau ein-/ausschalten"><span aria-hidden="true">🖨</span> <span class="label">A4-Vorschau</span></button>
+      <button type="button" class="tb-btn tb-btn--reset" data-action="reset"><span aria-hidden="true">↺</span> <span class="label">Zurücksetzen</span></button>
+      <button type="button" class="tb-btn" data-action="import" title="JSON-Datei mit Antworten laden"><span aria-hidden="true">⬆</span> <span class="label">Laden</span></button>
+      <button type="button" class="tb-btn" data-action="export" title="Antworten als JSON-Datei speichern"><span aria-hidden="true">⬇</span> <span class="label">JSON</span></button>
+      <!-- ADR-0020 — HTML-Export (optional, entfernen wenn nicht benötigt) -->
+      <button type="button" class="tb-btn" data-action="export-html" title="HTML mit eingebetteten Antworten speichern"><span aria-hidden="true">📎</span> <span class="label">HTML</span></button>
+    </nav>
+  </header>
+
+  <article class="page">
+    <header class="page-header">
+      <span class="ue-label">Alle Fächer · Werkzeug · Mindmap</span>
+      <h1>Meine Mindmap</h1>
+      <div class="meta-row">
+        <div class="meta-field"><label for="meta-klasse">Klasse</label>
+          <input type="text" id="meta-klasse" data-state="meta-klasse" placeholder="8" style="max-width:80px" autocomplete="off"></div>
+        <div class="meta-field"><label for="meta-datum">Datum</label>
+          <input type="date" id="meta-datum" data-state="meta-datum"></div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <div class="box lernziel">
+        <span class="box-title">✦ Was du hier machst</span>
+        Du baust deine eigene Mindmap: dein Thema in der Mitte, die wichtigsten Begriffe als Hauptäste,
+        Einzelheiten als Unteräste. So siehst du auf einen Blick, wie alles zusammenhängt.
+      </div>
+
+      <div class="box info">
+        <span class="box-title">ℹ️ So gehst du vor</span>
+        <ol>
+          <li>Tippe in der Mitte auf <strong>Thema</strong> und schreib dein Thema ins Feld darüber.</li>
+          <li>Tippe auf <strong>＋ Ast</strong>. Der neue Ast hängt am Begriff, der gerade blau umrandet ist.</li>
+          <li>Schreib kurze Stichwörter, keine ganzen Sätze.</li>
+          <li>Zieh Begriffe mit dem Finger an einen guten Platz. Ihre Unteräste wandern mit.
+              <strong>Ordnen</strong> verteilt alles neu.</li>
+          <li>Hängt ein Begriff am falschen Ast? Zieh ihn <strong>auf einen anderen Begriff</strong> und lass los.
+              Er hängt dann dort, mit allen Unterästen.</li>
+        </ol>
+        <p class="hint">Am besten am iPad oder Laptop. Am Handy kannst du die Fläche seitlich schieben.</p>
+      </div>
+
+      <!-- ADR-0018: Aufgaben-Karte · Profil concept-map, Abweichung (Lehrkraft 08.12.2026):
+           freie Knoten statt Begriffspool, Linien zeichnet die Seite selbst (SVG statt Stift-Canvas) -->
+      <article class="aufgabe" data-task-id="mindmap">
+        <header class="aufgabe__header">
+          <span class="aufgabe__nr">Mindmap</span>
+          <h3 class="aufgabe__titel">Meine Mindmap</h3>
+          <span class="aufgabe__status" aria-hidden="true"></span>
+        </header>
+        <div class="aufgabe__body">
+          <!-- Aufgabenstellung: allgemein; mit ?auftrag=<name> aus MM_AUFTRAEGE ersetzt -->
+          <div class="mm-auftrag" id="mm-auftrag">
+            <p><strong>Fasse dein Thema in einer Mindmap zusammen.</strong></p>
+            <ol>
+              <li>Schreib dein Thema in die Mitte.</li>
+              <li>Lege mindestens <strong>vier Hauptäste</strong> an: die wichtigsten Bereiche deines Themas.</li>
+              <li>Ergänze an jedem Hauptast mindestens <strong>zwei Unteräste</strong> mit Fachwörtern oder Beispielen.</li>
+              <li>Prüfe mit Buch oder Heft: Fehlt etwas? Hängt jeder Begriff am richtigen Ast? Wenn nicht, häng ihn um.</li>
+            </ol>
+          </div>
+          <div class="mm-werkzeug no-print" data-hs-ignore>
+            <label class="mm-label">Ausgewählter Begriff
+              <input type="text" class="mm-text" maxlength="60" placeholder="Tippe erst auf einen Begriff"
+                     autocomplete="off" enterkeyhint="done">
+            </label>
+            <div class="mm-knoepfe">
+              <button type="button" class="btn btn--primary" data-mm="neu">＋ Ast</button>
+              <button type="button" class="btn" data-mm="undo">↶ Rückgängig</button>
+              <button type="button" class="btn" data-mm="ordnen">Ordnen</button>
+              <button type="button" class="btn btn--danger" data-mm="loeschen">Löschen</button>
+            </div>
+          </div>
+          <div class="mm-board">
+            <svg class="mm-svg" viewBox="0 0 1000 680" role="img" aria-label="Deine Mindmap"></svg>
+          </div>
+          <p class="mm-ansage no-print" data-hs-ignore role="status" aria-live="polite"></p>
+          <textarea id="mm-daten" name="mm-daten" data-state="mm-daten" hidden aria-hidden="true"></textarea>
+          <p class="hint no-print">Neue Mindmap: oben auf „Zurücksetzen“ tippen.</p>
+        </div>
+      </article>
+
+      <div class="box tipp">
+        <span class="box-title">✔ Eine gute Mindmap …</span>
+        <ul>
+          <li>hat drei bis sechs Hauptäste,</li>
+          <li>besteht aus Stichwörtern (ein bis drei Wörter je Begriff),</li>
+          <li>geht vom Allgemeinen (innen) zum Besonderen (außen).</li>
+        </ul>
+      </div>
+
+      <!-- ADR-0018: Begleit-Aufgabe (Profil concept-map, Nr. 4) -->
+      <article class="aufgabe" data-task-id="erklaerung">
+        <header class="aufgabe__header">
+          <span class="aufgabe__nr">Erklären</span>
+          <h3 class="aufgabe__titel">Erkläre deine Mindmap in drei Sätzen</h3>
+          <span class="aufgabe__status" aria-hidden="true"></span>
+        </header>
+        <div class="aufgabe__body">
+          <label for="mm-erklaerung">Was zeigen deine Hauptäste? Wie hängen zwei davon zusammen?</label>
+          <textarea id="mm-erklaerung" name="mm-erklaerung" data-state="mm-erklaerung" rows="4"></textarea>
+        </div>
+      </article>
+
+    </div>
+  </article>
+
+  <!-- Reset-Bestätigung (ADR-0004) -->
+  <div id="reset-dialog" class="modal" role="dialog" aria-modal="true"
+       aria-labelledby="reset-title" aria-describedby="reset-desc" hidden>
+    <div class="modal__panel">
+      <h2 id="reset-title">Alle Eingaben zurücksetzen?</h2>
+      <p id="reset-desc">Möchtest du wirklich alle deine Eingaben löschen? Diese Aktion kann nicht rückgängig gemacht werden.</p>
+      <p class="hint">Tipp: Du kannst vorher deine Ergebnisse über „Speichern" als Datei sichern.</p>
+      <div class="modal__actions">
+        <button type="button" class="btn btn--primary" data-modal="cancel" autofocus>Abbrechen</button>
+        <button type="button" class="btn btn--danger"  data-modal="confirm">Zurücksetzen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Solution-Reveal-Bestätigung (ADR-0010) -->
+  <div id="reveal-dialog" class="modal" role="dialog" aria-modal="true"
+       aria-labelledby="reveal-title" aria-describedby="reveal-desc" hidden>
+    <div class="modal__panel">
+      <h2 id="reveal-title">Schon die Lösung ansehen?</h2>
+      <p id="reveal-desc">Du hast bei dieser Aufgabe noch keine eigene Antwort eingetragen. Möchtest du es nicht erst selbst probieren?</p>
+      <div class="modal__actions">
+        <button type="button" class="btn btn--primary" data-reveal="cancel" autofocus>Erst probieren</button>
+        <button type="button" class="btn"  data-reveal="confirm">Trotzdem anzeigen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rückfrage-Dialog (ADR-0036), Text kommt aus askConfirm() -->
+  <div id="ask-dialog" class="modal" role="alertdialog" aria-modal="true"
+       aria-labelledby="ask-title" aria-describedby="ask-desc" hidden>
+    <div class="modal__panel">
+      <h2 id="ask-title"></h2>
+      <p id="ask-desc"></p>
+      <div class="modal__actions">
+        <button type="button" class="btn" data-ask="cancel">Abbrechen</button>
+        <button type="button" class="btn btn--primary" data-ask="ok">Weiter</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <input type="file" id="import-file" accept="application/json,.json" class="visually-hidden">
+
+  <script>
+    /* =====================================================================
+       Boilerplate v2.1 — Vereinigt ADR 0001-0007, 0009-0013, 0017
+       ===================================================================== */
+
+    // *** Pro Onepager eindeutig vergeben! ***
+    const ONEPAGER_SLUG  = 'mindmap-THEMA-01';
+    const SCHEMA_VERSION = 1;
+    const STORAGE_KEY    = `onepager:${ONEPAGER_SLUG}:state`;
+
+    // ?solutions=1 → Lehrer-Modus, alle Lösungen sofort sichtbar
+    const TEACHER_MODE = new URLSearchParams(location.search).has('solutions');
+
+    // --- Speicher (ADR-0002, ADR-0037) -----------------------------------
+    // Auf HTML-Share (pages.lernix.site) teilen sich alle Seiten aller Lehrkräfte die Adresse: dort nie
+    // Browser-Speicher. Der Stand geht über HTMLShare.save an den Server (Freigabe „Eingaben speichern“);
+    // ist das aus, hält die Seite ihn nur bis zum Neuladen. Diese Fassung ist nur für HTML-Share gebaut:
+    // kein Browser-Speicher, auch nicht außerhalb (Datenschutz-Bericht von HTML-Share).
+    const AUF_HTMLSHARE = /(^|\.)pages\.lernix\.site$/.test(location.hostname);
+    const HS_STAND = {};          // Schlüssel → Text
+    const HS_MAX = 60000;         // HTML-Share nimmt höchstens 64 KB je Seite
+    function hsSenden() {
+      if (!window.HTMLShare || !HTMLShare.save || HTMLShare.readOnly) return;
+      const stand = { ...HS_STAND };
+      for (const k in stand) {     // nie einen Namen an den Server
+        try { const p = JSON.parse(stand[k]); if (p && p.data && 'meta-name' in p.data) { delete p.data['meta-name']; stand[k] = JSON.stringify(p); } } catch {}
+      }
+      if (JSON.stringify(stand).length > HS_MAX) {   // Zeichnungen sind zu groß: ohne sie speichern
+        for (const k in stand) {
+          try {
+            const p = JSON.parse(stand[k]);
+            if (p && p.data) for (const f in p.data)
+              if (typeof p.data[f] === 'string' && p.data[f].startsWith('data:image')) delete p.data[f];
+            stand[k] = JSON.stringify(p);
+          } catch {}
+        }
+      }
+      try { HTMLShare.save(stand); } catch (e) { console.warn('HTMLShare.save', e); }
+    }
+    function speicherLesen(k) {
+      if (AUF_HTMLSHARE) return k in HS_STAND ? HS_STAND[k] : null;
+      return k in HS_STAND ? HS_STAND[k] : null;
+    }
+    function speicherSchreiben(k, v) {
+      if (AUF_HTMLSHARE) { HS_STAND[k] = String(v); hsSenden(); return; }
+      HS_STAND[k] = String(v);
+    }
+    function speicherLoeschen(k) {
+      if (AUF_HTMLSHARE) { delete HS_STAND[k]; hsSenden(); return; }
+      delete HS_STAND[k];
+    }
+
+    function saveState(extra = {}) {
+      const data = readUI();
+      const payload = { version: SCHEMA_VERSION, data: { ...data, _revealed: revealedState() } };
+      try { speicherSchreiben(STORAGE_KEY, JSON.stringify(payload)); }
+      catch (e) { console.warn('Speichern fehlgeschlagen', e); }
+    }
+    function loadState() {
+      try {
+        const raw = speicherLesen(STORAGE_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        if (parsed.version !== SCHEMA_VERSION) return {};
+        return parsed.data || {};
+      } catch { return {}; }
+    }
+    function clearState() { speicherLoeschen(STORAGE_KEY); }
+
+    // --- Felder lesen / schreiben ---------------------------------------
+    function getFields() { return Array.from(document.querySelectorAll('[data-state]')); }
+    function readUI() {
+      const data = {};
+      for (const el of getFields()) {
+        const key = el.dataset.state;
+        if (el.type === 'checkbox')   data[key] = el.checked;
+        else if (el.type === 'radio') { if (el.checked) data[key] = el.value;
+                                        else if (!(key in data)) data[key] = ''; }
+        else                           data[key] = el.value;
+      }
+      return data;
+    }
+    function writeUI(data) {
+      for (const el of getFields()) {
+        const key = el.dataset.state;
+        const v = data[key];
+        if (el.type === 'checkbox')   el.checked = !!v;
+        else if (el.type === 'radio') el.checked = (v !== undefined && el.value === v);
+        else                           el.value   = v ?? '';
+      }
+    }
+
+    // --- Save-Status (ADR-0017) -----------------------------------------
+    const saveDot   = document.getElementById('save-dot');
+    const saveLabel = document.getElementById('save-label');
+    let saveTimer;
+    function markDirty() {
+      saveDot.classList.add('dirty');
+      saveLabel.textContent = 'Nicht gespeichert …';
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(commitSave, 1200);
+    }
+    function commitSave() {
+      saveState();
+      saveDot.classList.remove('dirty');
+      saveLabel.textContent = 'Gespeichert';
+    }
+
+    // --- Toast (ADR-0017) -----------------------------------------------
+    function showToast(msg, opts = {}) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.toggle('toast--error', opts.kind === 'error');
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), opts.duration ?? 3500);
+    }
+
+    // --- Fortschritt (ADR-0012) -----------------------------------------
+    function updateProgress() {
+      const aufgaben = document.querySelectorAll('.aufgabe[data-task-id]');
+      let bearbeitet = 0;
+      aufgaben.forEach(a => {
+        const filled = isAufgabeFilled(a);
+        const dot = a.querySelector('.aufgabe__status');
+        if (dot) dot.dataset.status = filled ? 'filled' : 'empty';
+        if (filled) bearbeitet++;
+      });
+      const total = aufgaben.length;
+      document.getElementById('progress-fill').style.width =
+        total ? `${(bearbeitet / total) * 100}%` : '0%';
+      document.getElementById('progress-label').textContent = `${bearbeitet} / ${total}`;
+      updateSectionMarkers();
+    }
+    function isAufgabeFilled(aufgabeEl) {
+      const fields = aufgabeEl.querySelectorAll('[data-state]');
+      return Array.from(fields).some(el => {
+        if (el.type === 'checkbox') return el.checked;
+        if (el.type === 'radio')    return el.checked;
+        return el.value && el.value.trim() !== '';
+      });
+    }
+    function updateSectionMarkers() {
+      document.querySelectorAll('section').forEach(sec => {
+        const aufgaben = sec.querySelectorAll('.aufgabe[data-task-id]');
+        const fertig = sec.querySelector('.abschnitt-fertig');
+        if (!fertig || aufgaben.length < 1) return;
+        const allFilled = Array.from(aufgaben).every(isAufgabeFilled);
+        if (allFilled) {
+          fertig.hidden = false;
+          requestAnimationFrame(() => fertig.classList.add('show'));
+        } else {
+          fertig.classList.remove('show');
+          fertig.hidden = true;
+        }
+      });
+    }
+
+    // --- Selbst-Korrektur (ADR-0011) ------------------------------------
+    const failCount = new Map();
+    function normalize(s) { return String(s).toLowerCase()
+      .normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); }
+
+    function checkExpected(el) {
+      const fb = document.querySelector(`.feedback[data-feedback-for="${el.id}"]`);
+      if (!fb) return;
+      const val = el.value;
+      if (val === '' || val === null) { fb.textContent = ''; fb.className = 'feedback'; return; }
+
+      let ok = null;
+      if (el.dataset.expected !== undefined) {
+        const exp = Number(el.dataset.expected);
+        const tolRaw = el.dataset.tolerance ?? '0';
+        const tol = tolRaw.endsWith('rel')
+          ? Math.abs(exp) * parseFloat(tolRaw)
+          : parseFloat(tolRaw);
+        const userNum = Number(String(val).trim().replace(/\s/g, '').replace(',', '.'));
+        ok = !Number.isNaN(userNum) && Math.abs(userNum - exp) <= tol;
+      } else if (el.dataset.expectedKeywordsAll) {
+        const kws = el.dataset.expectedKeywordsAll.split(',').map(normalize);
+        const v = normalize(val);
+        ok = kws.every(k => v.includes(k));
+      } else if (el.dataset.expectedKeywords) {
+        const kws = el.dataset.expectedKeywords.split(',').map(normalize);
+        const v = normalize(val);
+        ok = kws.some(k => v.includes(k));
+      } else { return; }
+
+      if (ok) {
+        fb.textContent = '✓ Stimmt!';
+        fb.className = 'feedback is-ok';
+        failCount.set(el.id, 0);
+      } else {
+        const count = (failCount.get(el.id) ?? 0) + 1;
+        failCount.set(el.id, count);
+        fb.innerHTML = count >= 2
+          ? '✗ Noch nicht — schau nochmal. <button type="button" class="feedback-link" data-feedback-hint-for="' + el.id + '">Tipp ansehen?</button>'
+          : '✗ Noch nicht — schau nochmal.';
+        fb.className = 'feedback is-nope';
+      }
+    }
+    function clearFeedbackOnInput(el) {
+      const fb = document.querySelector(`.feedback[data-feedback-for="${el.id}"]`);
+      if (fb && fb.textContent) { fb.textContent = ''; fb.className = 'feedback'; }
+    }
+
+    // --- Lösungs-Hürde (ADR-0010) ---------------------------------------
+    function revealedState() {
+      const m = {};
+      document.querySelectorAll('.hint-content, .solution-content').forEach(el => {
+        // Cipher-Lösungen NICHT persistieren — sie werden pro Sitzung neu entschlüsselt
+        if (el.dataset.solutionCipher) return;
+        if (!el.hidden) {
+          const id = el.dataset.taskId;
+          const kind = el.classList.contains('solution-content') ? 'solution' : 'hint';
+          if (!m[id] || kind === 'solution') m[id] = kind;
+        }
+      });
+      return m;
+    }
+    function applyRevealedState(map = {}) {
+      Object.entries(map).forEach(([taskId, kind]) => {
+        document.querySelectorAll(`.hint-content[data-task-id="${taskId}"]`).forEach(el => el.hidden = false);
+        if (kind === 'solution') {
+          document.querySelectorAll(`.solution-content[data-task-id="${taskId}"]`).forEach(el => {
+            if (!el.dataset.solutionCipher) el.hidden = false;
+          });
+        }
+      });
+    }
+    function revealHint(taskId, stage) {
+      const sel = stage
+        ? `.hint-content[data-task-id="${taskId}"][data-stage="${stage}"]`
+        : `.hint-content[data-task-id="${taskId}"]`;
+      document.querySelectorAll(sel).forEach(el => el.hidden = false);
+      commitSave();
+    }
+    function revealSolution(taskId) {
+      const aufgabe = document.querySelector(`.aufgabe[data-task-id="${taskId}"]`);
+      const solutions = document.querySelectorAll(`.solution-content[data-task-id="${taskId}"]`);
+      let anyShown = false;
+      let anyCipherFail = false;
+      solutions.forEach(el => {
+        if (el.dataset.solutionCipher) {
+          // Cipher-Modus: entschlüsseln mit Eingabe-Feld
+          const fromId = el.dataset.cipherFrom;
+          const keyEl  = fromId ? document.getElementById(fromId)
+                                : aufgabe?.querySelector('[data-state]:not([type="checkbox"]):not([type="radio"])');
+          const key    = keyEl?.value ?? '';
+          if (!key) { anyCipherFail = true; return; }
+          const plain = window.solutionCipher.decrypt(el.dataset.solutionCipher, key);
+          if (plain) {
+            el.innerHTML = plain;
+            el.hidden = false;
+            anyShown = true;
+          } else {
+            anyCipherFail = true;
+          }
+        } else {
+          el.hidden = false;
+          anyShown = true;
+        }
+      });
+      if (anyShown) commitSave();
+      if (!anyShown && anyCipherFail) {
+        showToast('Deine Antwort stimmt noch nicht — schau dir die Hilfen an.', { kind: 'error' });
+      }
+    }
+    function taskHasInput(taskId) {
+      const aufgabe = document.querySelector(`.aufgabe[data-task-id="${taskId}"]`);
+      return aufgabe ? isAufgabeFilled(aufgabe) : false;
+    }
+
+    // Reveal-Dialog
+    const revealDialog = document.getElementById('reveal-dialog');
+    let pendingRevealTaskId = null;
+    let lastFocusReveal = null;
+    function openRevealDialog(taskId) {
+      pendingRevealTaskId = taskId;
+      lastFocusReveal = document.activeElement;
+      revealDialog.hidden = false;
+      revealDialog.querySelector('[data-reveal="cancel"]').focus();
+      document.addEventListener('keydown', onRevealKey);
+      revealDialog.addEventListener('click', onRevealBackdrop);
+    }
+    function closeRevealDialog() {
+      revealDialog.hidden = true;
+      pendingRevealTaskId = null;
+      document.removeEventListener('keydown', onRevealKey);
+      revealDialog.removeEventListener('click', onRevealBackdrop);
+      if (lastFocusReveal) lastFocusReveal.focus();
+    }
+    function onRevealKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); closeRevealDialog(); }
+      else if (e.key === 'Tab') {
+        const f = revealDialog.querySelectorAll('button');
+        if (!f.length) return;
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    }
+    function onRevealBackdrop(e) { if (e.target === revealDialog) closeRevealDialog(); }
+    revealDialog.addEventListener('click', e => {
+      const a = e.target?.dataset?.reveal;
+      if (a === 'cancel') closeRevealDialog();
+      if (a === 'confirm' && pendingRevealTaskId) {
+        const tid = pendingRevealTaskId;
+        closeRevealDialog();
+        revealSolution(tid);
+      }
+    });
+
+    // Buttons in Aufgaben + Feedback-Links
+    document.addEventListener('click', e => {
+      const hintBtn = e.target.closest('.reveal-btn--hint');
+      if (hintBtn) {
+        revealHint(hintBtn.dataset.taskId, hintBtn.dataset.stage);
+        return;
+      }
+
+      const solBtn = e.target.closest('.reveal-btn--solution');
+      if (solBtn && !solBtn.disabled) {
+        const tid = solBtn.dataset.taskId;
+        if (taskHasInput(tid)) { revealSolution(tid); }
+        else { openRevealDialog(tid); }
+        return;
+      }
+
+      const fbLink = e.target.closest('[data-feedback-hint-for]');
+      if (fbLink) {
+        // springe zum ersten Tipp der entsprechenden Aufgabe
+        const fieldId = fbLink.dataset.feedbackHintFor;
+        const fieldEl = document.getElementById(fieldId);
+        const aufgabe = fieldEl?.closest('.aufgabe');
+        const tid = aufgabe?.dataset.taskId;
+        if (tid) revealHint(tid, '1');
+      }
+    });
+
+    // --- Quiz (ADR-0013) ------------------------------------------------
+    window.quizHash = function quizHash(str) {
+      const s = String(str).toLowerCase().trim();
+      let h = 5381;
+      for (let i = 0; i < s.length; i++) {
+        h = ((h << 5) + h) + s.charCodeAt(i);
+        h = h | 0;
+      }
+      return (h >>> 0).toString(16);
+    };
+
+    /* --- Lösungs-Cipher (Profil "Lösungszettel") --------------------------
+       XOR-Verschlüsselung des Lösungstexts mit der korrekten Antwort als
+       Schlüssel. Schüler:in kann die Lösung NUR sehen, wenn die richtige
+       Antwort eingetippt wurde.
+
+       Lehrer-Workflow zum Erstellen (in Browser-Konsole):
+         solutionCipher.encrypt("V = 5 · 3 · 4 = 60 cm³", "60")
+         // → "ChkUMRMmAg…"  (Base64-String — ins data-solution-cipher kopieren)
+
+       Sentinel "✓" am Anfang erkennt korrekte vs. falsche Entschlüsselung.
+    */
+    window.solutionCipher = (function () {
+      const SENTINEL = '✓';
+      const enc = new TextEncoder();
+      const dec = new TextDecoder('utf-8', { fatal: false });
+      function normalizeKey(k) {
+        return String(k).toLowerCase().normalize('NFD')
+          .replace(/[̀-ͯ]/g, '').trim();
+      }
+      function xorBytes(bytes, keyBytes) {
+        const out = new Uint8Array(bytes.length);
+        for (let i = 0; i < bytes.length; i++)
+          out[i] = bytes[i] ^ keyBytes[i % keyBytes.length];
+        return out;
+      }
+      function b64encode(bytes) {
+        let bin = '';
+        for (const b of bytes) bin += String.fromCharCode(b);
+        return btoa(bin);
+      }
+      function b64decode(s) {
+        const bin = atob(s);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+      return {
+        encrypt(text, key) {
+          const k = normalizeKey(key);
+          if (!k) return null;
+          const bytes  = enc.encode(SENTINEL + String(text));
+          const kBytes = enc.encode(k);
+          return b64encode(xorBytes(bytes, kBytes));
+        },
+        decrypt(cipher, key) {
+          try {
+            const k = normalizeKey(key);
+            if (!k) return null;
+            const bytes  = b64decode(cipher);
+            const kBytes = enc.encode(k);
+            const str    = dec.decode(xorBytes(bytes, kBytes));
+            return str.startsWith(SENTINEL) ? str.slice(SENTINEL.length) : null;
+          } catch { return null; }
+        }
+      };
+    })();
+    const quizCheckBtn = document.getElementById('quiz-check');
+    if (quizCheckBtn) {
+      quizCheckBtn.addEventListener('click', () => {
+        const fragen = document.querySelectorAll('.quiz-frage');
+        let punkte = 0;
+        fragen.forEach(q => {
+          const expected = q.dataset.answerHash;
+          const chosen = q.querySelector('input[type="radio"]:checked');
+          const correct = chosen && window.quizHash(chosen.value) === expected;
+          q.classList.toggle('quiz-correct', !!correct);
+          q.classList.toggle('quiz-wrong', !!(chosen && !correct));
+          const fb = q.querySelector('.quiz-feedback');
+          if (fb) {
+            fb.hidden = false;
+            fb.textContent = correct ? '✓ Richtig!'
+              : (chosen ? '✗ Noch nicht — versuche es nochmal.' : 'Wähle eine Antwort.');
+          }
+          if (correct) punkte++;
+        });
+        const scoreEl = document.getElementById('quiz-score');
+        if (scoreEl) scoreEl.textContent = `${punkte} von ${fragen.length} richtig.`;
+      });
+    }
+
+    /* ============================================================
+       ADR-0019 — Canvas-Stift-Modul (OPTIONAL)
+       Entferne diesen Block UND die CSS-Sektion oben, wenn dein
+       Onepager keine Stift-Eingabe braucht.
+       ============================================================ */
+    const canvasStates = new WeakMap();  // canvas → { tool, color, size, ctx }
+    function initCanvas(cv) {
+      const ctx = cv.getContext('2d');
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      const state = { tool: 'pen', color: '#1F2933', size: 4, drawing: false,
+                      penSeen: false, undo: [], redo: [] };
+      canvasStates.set(cv, state);
+
+      const wrap = cv.closest('.canvas-wrap');
+      const tools = wrap?.querySelector('.canvas-tools');
+      // ADR-0036: Rückgängig/Wiederholen als Knöpfe — die Drei-Finger-Geste erreicht das Canvas nicht
+      let undoBtn = tools?.querySelector('.canvas-undo'), redoBtn = tools?.querySelector('.canvas-redo');
+      if (tools && !undoBtn) {
+        undoBtn = Object.assign(document.createElement('button'),
+          { type: 'button', className: 'canvas-undo', textContent: '↶', title: 'Rückgängig' });
+        redoBtn = Object.assign(document.createElement('button'),
+          { type: 'button', className: 'canvas-redo', textContent: '↷', title: 'Wiederholen' });
+        undoBtn.setAttribute('aria-label', 'Rückgängig');
+        redoBtn.setAttribute('aria-label', 'Wiederholen');
+        tools.prepend(undoBtn, redoBtn);
+      }
+      const UNDO_MAX = 50;
+      function snapshot() { return ctx.getImageData(0, 0, cv.width, cv.height); }
+      function pushUndo() {
+        state.undo.push(snapshot()); if (state.undo.length > UNDO_MAX) state.undo.shift();
+        state.redo = []; syncUndo();
+      }
+      function syncUndo() {
+        if (undoBtn) undoBtn.disabled = !state.undo.length;
+        if (redoBtn) redoBtn.disabled = !state.redo.length;
+      }
+      function step(from, to) {
+        if (!from.length) return;
+        to.push(snapshot()); ctx.putImageData(from.pop(), 0, 0);
+        syncUndo(); markDirty();
+      }
+      cv._pushUndo = pushUndo;
+      syncUndo();
+      if (tools) {
+        tools.addEventListener('click', e => {
+          const tBtn = e.target.closest('[data-tool]');
+          const cBtn = e.target.closest('[data-color]');
+          const sBtn = e.target.closest('[data-size]');
+          const clr  = e.target.closest('.canvas-clear');
+          if (e.target.closest('.canvas-undo')) { step(state.undo, state.redo); return; }
+          if (e.target.closest('.canvas-redo')) { step(state.redo, state.undo); return; }
+          if (tBtn) {
+            state.tool = tBtn.dataset.tool;
+            tools.querySelectorAll('[data-tool]').forEach(b =>
+              b.setAttribute('aria-pressed', b === tBtn));
+          } else if (cBtn) {
+            state.color = cBtn.dataset.color;
+            tools.querySelectorAll('[data-color]').forEach(b =>
+              b.setAttribute('aria-pressed', b === cBtn));
+          } else if (sBtn) {
+            state.size = parseFloat(sBtn.dataset.size);
+            tools.querySelectorAll('[data-size]').forEach(b =>
+              b.setAttribute('aria-pressed', b === sBtn));
+          } else if (clr) {
+            // Kein Rückfrage-Dialog: Löschen lässt sich mit ↶ zurückholen
+            pushUndo();
+            clearCanvas(cv);
+            markDirty();
+            showToast('Zeichnung gelöscht — ↶ holt sie zurück.');
+          }
+        });
+      }
+
+      function getPos(e) {
+        const r = cv.getBoundingClientRect();
+        return [(e.clientX - r.left) * (cv.width / r.width),
+                (e.clientY - r.top)  * (cv.height / r.height)];
+      }
+      function styleFor(e) {
+        // Apple-Pencil-Druck (0–1) nur, wenn der Stift ihn wirklich meldet
+        // (Pencil USB-C meldet keinen Druck → feste Breite)
+        const press = (e.pointerType === 'pen' && e.pressure > 0 && e.pressure !== 0.5)
+          ? (0.5 + e.pressure) : 1;
+        if (state.tool === 'eraser') {
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.strokeStyle = 'rgba(0,0,0,1)';
+          ctx.lineWidth = state.size * 4;
+        } else {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.strokeStyle = state.color;   // feste Farbe, auch im Dunkelmodus (Export!)
+          ctx.lineWidth = state.size * press;
+        }
+      }
+      cv.addEventListener('pointerdown', e => {
+        // ADR-0036 Handballen: Sobald ein Stift benutzt wurde, malt der Finger nicht mehr
+        if (e.pointerType === 'pen') state.penSeen = true;
+        if (e.pointerType === 'touch' && state.penSeen) return;
+        if (state.drawing) return;           // zweiter Finger/Stift: ignorieren
+        e.preventDefault();
+        try { cv.setPointerCapture(e.pointerId); } catch (_) { /* z. B. synthetische Events */ }
+        state.drawing = true; state.pointerId = e.pointerId;
+        pushUndo();
+        const [x, y] = getPos(e);
+        styleFor(e);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + 0.01, y);             // Punkt sofort beim Aufsetzen sichtbar
+        ctx.stroke();
+      });
+      cv.addEventListener('pointermove', e => {
+        if (!state.drawing || e.pointerId !== state.pointerId) return;
+        e.preventDefault();
+        // Zwischenpunkte des Pencils (bis 240 Hz) mitnehmen → glatte Linien
+        const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+        for (const ev of (evs.length ? evs : [e])) {
+          const [x, y] = getPos(ev);
+          styleFor(ev);
+          ctx.lineTo(x, y);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+        }
+      });
+      function endStroke(e) {
+        if (!state.drawing || (e && e.pointerId !== state.pointerId)) return;
+        state.drawing = false;
+        markDirty();
+      }
+      cv.addEventListener('pointerup', endStroke);
+      cv.addEventListener('pointercancel', endStroke);
+      cv.addEventListener('pointerleave', endStroke);
+    }
+    function clearCanvas(cv) {
+      const ctx = cv.getContext('2d');
+      ctx.clearRect(0, 0, cv.width, cv.height);
+    }
+    function loadCanvasFromDataUrl(cv, dataUrl) {
+      const ctx = cv.getContext('2d');
+      if (!dataUrl) { clearCanvas(cv); return; }
+      const img = new Image();
+      img.onload = () => {
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        ctx.drawImage(img, 0, 0);
+      };
+      img.src = dataUrl;
+    }
+    function initAllCanvases() {
+      document.querySelectorAll('.canvas-wrap canvas').forEach(initCanvas);
+    }
+
+    // Erweiterung von readUI/writeUI für Canvas-Felder
+    const _origReadUI  = readUI;
+    const _origWriteUI = writeUI;
+    readUI = function () {
+      const data = _origReadUI();
+      document.querySelectorAll('canvas[data-state]').forEach(cv => {
+        try { data[cv.dataset.state] = cv.toDataURL('image/png'); } catch {}
+      });
+      return data;
+    };
+    writeUI = function (data) {
+      _origWriteUI(data);
+      document.querySelectorAll('canvas[data-state]').forEach(cv => {
+        const v = data[cv.dataset.state];
+        if (v && typeof v === 'string' && v.startsWith('data:image/')) {
+          loadCanvasFromDataUrl(cv, v);
+        } else {
+          clearCanvas(cv);
+        }
+      });
+    };
+    /* ============================================================
+       /Canvas-Stift-Modul
+       ============================================================ */
+
+    // --- Auto-Save-Bindings ---------------------------------------------
+    function bindAutoSave() {
+      for (const el of getFields()) {
+        const isCheckable = el.type === 'checkbox' || el.type === 'radio';
+        const evt = isCheckable ? 'change' : 'input';
+        el.addEventListener(evt, () => {
+          markDirty();
+          updateProgress();
+          if (!isCheckable) clearFeedbackOnInput(el);
+        });
+        if (!isCheckable && (el.dataset.expected !== undefined
+                             || el.dataset.expectedKeywords
+                             || el.dataset.expectedKeywordsAll)) {
+          el.addEventListener('blur', () => checkExpected(el));
+        }
+      }
+    }
+
+    /* ============================================================
+       ADR-0020 — HTML-Export mit eingebettetem State (OPTIONAL)
+       Entferne diesen Block UND den Topbar-Button "HTML", wenn dein
+       Onepager das nicht braucht.
+       ============================================================ */
+    function exportHTML() {
+      commitSave();
+      const stateRaw = speicherLesen(STORAGE_KEY);
+      if (!stateRaw) { showToast('Noch nichts zum Speichern.', { kind: 'error' }); return; }
+      // Das Ende-Tag des Skripts im gespeicherten Zustand maskieren (als `<\/script>`), damit das
+      // eingebettete Skript-Tag nicht vorzeitig endet. Achtung: Auch in Kommentaren hier nie das
+      // unmaskierte Ende-Tag schreiben – der Browser beendet das Skript an genau dieser Stelle.
+      const safeJson = stateRaw.replace(/<\/script>/gi, '<\\/script>');
+      const inject = `<script id="embedded-state" type="application/json">${safeJson}<\/script>`;
+      // Aktuellen DOM-Baum klonen und State injizieren
+      const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML
+        .replace('<head>', `<head>\n${inject}`)
+        .replace('class="topbar"', 'class="topbar topbar--exported"');
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 16);
+      const name = (document.getElementById('meta-name')?.value || 'schueler')
+        .replace(/[^a-zA-Z0-9_-]/g, '_');
+      a.href = url;
+      a.download = `${ONEPAGER_SLUG}__${name}__${ts}.html`;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+      showToast('HTML-Datei mit Antworten gespeichert.');
+    }
+    /* ============================================================
+       /HTML-Export
+       ============================================================ */
+
+    // --- Export (ADR-0003) ----------------------------------------------
+    function exportJSON() {
+      commitSave();
+      const payload = {
+        version: SCHEMA_VERSION,
+        onepager: ONEPAGER_SLUG,
+        exportedAt: new Date().toISOString(),
+        data: { ...readUI(), _revealed: revealedState() }
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement('a');
+      const ts   = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 16);
+      a.href = url; a.download = `${ONEPAGER_SLUG}__${ts}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Ergebnisse gespeichert.');
+    }
+
+    // --- Import ---------------------------------------------------------
+    const importInput = document.getElementById('import-file');
+    function triggerImport() { importInput.click(); }
+    importInput.addEventListener('change', async e => {
+      const file = e.target.files?.[0]; e.target.value = '';
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (parsed.version !== SCHEMA_VERSION) {
+          showToast('Schema-Version passt nicht — Import abgebrochen.', { kind: 'error' }); return;
+        }
+        if (parsed.onepager && parsed.onepager !== ONEPAGER_SLUG) {
+          showToast(`Datei gehört zu „${parsed.onepager}", nicht zu diesem Onepager.`, { kind: 'error' }); return;
+        }
+        const hasData = Object.values(readUI()).some(v => v !== '' && v !== false);
+        if (hasData && !(await askConfirm({
+              title: 'Antworten aus der Datei laden?',
+              text: 'Deine aktuellen Eingaben auf dieser Seite werden dabei ersetzt.',
+              ok: 'Laden', danger: true }))) return;
+        const d = parsed.data || {};
+        writeUI(d);
+        applyRevealedState(d._revealed || {});
+        commitSave();
+        updateProgress();
+        showToast('Ergebnisse geladen.');
+      } catch (err) {
+        console.warn(err);
+        showToast('Datei konnte nicht gelesen werden.', { kind: 'error' });
+      }
+    });
+
+    // --- Rückfrage-Dialog (ADR-0036: kein confirm()/alert(), Knöpfe mit Verben) ---
+    function askConfirm({ title, text = '', ok = 'Weiter', cancel = 'Abbrechen', danger = false }) {
+      return new Promise(resolve => {
+        const box = document.getElementById('ask-dialog');
+        const prev = document.activeElement;
+        box.querySelector('#ask-title').textContent = title;
+        box.querySelector('#ask-desc').textContent = text;
+        const bOk = box.querySelector('[data-ask="ok"]'), bNo = box.querySelector('[data-ask="cancel"]');
+        bOk.textContent = ok; bNo.textContent = cancel;
+        bOk.className = 'btn ' + (danger ? 'btn--danger' : 'btn--primary');
+        box.hidden = false; bNo.focus();
+        function done(v) {
+          box.hidden = true; box.removeEventListener('click', onClick);
+          document.removeEventListener('keydown', onKey);
+          if (prev) prev.focus(); resolve(v);
+        }
+        function onClick(e) {
+          if (e.target === box) return done(false);
+          const a = e.target.closest('[data-ask]')?.dataset.ask;
+          if (a) done(a === 'ok');
+        }
+        function onKey(e) {
+          if (e.key === 'Escape') { e.preventDefault(); done(false); }
+          if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === bOk ? bNo : bOk).focus(); }
+        }
+        box.addEventListener('click', onClick);
+        document.addEventListener('keydown', onKey);
+      });
+    }
+
+    // --- Eingabefelder für iPad/iPhone (ADR-0036) -------------------------
+    // Feste Lösungswörter und Zahlen: keine Autokorrektur, keine Großschreibung,
+    // Zahlenfelder mit Komma-Tastatur; Eingabetaste heißt „Weiter“.
+    document.querySelectorAll('input[type="text"], input:not([type]), textarea').forEach(el => {
+      const fest = el.dataset.expected !== undefined || el.dataset.expectedKeywords
+                || el.dataset.expectedKeywordsAll || el.hasAttribute('data-fachwort');
+      if (fest) {
+        if (!el.hasAttribute('autocorrect'))    el.setAttribute('autocorrect', 'off');
+        if (!el.hasAttribute('autocapitalize') && el.tagName !== 'TEXTAREA') el.setAttribute('autocapitalize', 'off');
+        if (!el.hasAttribute('spellcheck'))     el.setAttribute('spellcheck', 'false');
+      }
+      if (el.dataset.expected !== undefined && !el.hasAttribute('inputmode')
+          && !Number.isNaN(Number(el.dataset.expected))) el.setAttribute('inputmode', 'decimal');
+      if (el.tagName === 'INPUT' && !el.hasAttribute('enterkeyhint')) el.setAttribute('enterkeyhint', 'next');
+      if (!el.hasAttribute('autocomplete')) el.setAttribute('autocomplete', 'off');
+    });
+    // Eingabetaste im einzeiligen Feld: zum nächsten Feld statt Formular absenden
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' || e.target.tagName !== 'INPUT' || e.isComposing) return;
+      if (!/^(text|search|tel|url|email)?$/.test(e.target.type)) return;
+      const felder = [...document.querySelectorAll('input[type="text"], input:not([type]), textarea')]
+        .filter(f => !f.disabled && f.offsetParent !== null);
+      const i = felder.indexOf(e.target);
+      e.preventDefault();
+      if (i > -1 && felder[i + 1]) felder[i + 1].focus({ preventScroll: false }); else e.target.blur();
+    });
+    // iOS zeigt :active nur mit einem touchstart-Listener zuverlässig
+    document.addEventListener('touchstart', () => {}, { passive: true });
+
+    // --- Reset-Dialog (ADR-0004) ----------------------------------------
+    const dialog = document.getElementById('reset-dialog');
+    let lastFocus = null;
+    function openDialog() {
+      lastFocus = document.activeElement;
+      dialog.hidden = false;
+      dialog.querySelector('[data-modal="cancel"]').focus();
+      document.addEventListener('keydown', onDialogKey);
+      dialog.addEventListener('click', onBackdropClick);
+    }
+    function closeDialog() {
+      dialog.hidden = true;
+      document.removeEventListener('keydown', onDialogKey);
+      dialog.removeEventListener('click', onBackdropClick);
+      if (lastFocus) lastFocus.focus();
+    }
+    function onDialogKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); closeDialog(); return; }
+      if (e.key !== 'Tab') return;
+      const f = dialog.querySelectorAll('button');
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+    function onBackdropClick(e) { if (e.target === dialog) closeDialog(); }
+    dialog.addEventListener('click', e => {
+      const action = e.target?.dataset?.modal;
+      if (action === 'cancel') closeDialog();
+      if (action === 'confirm') {
+        closeDialog();
+        clearState();
+        writeUI({});
+        document.querySelectorAll('.hint-content, .solution-content').forEach(el => el.hidden = true);
+        document.querySelectorAll('.quiz-frage').forEach(q => {
+          q.classList.remove('quiz-correct', 'quiz-wrong');
+          const fb = q.querySelector('.quiz-feedback');
+          if (fb) { fb.hidden = true; fb.textContent = ''; }
+        });
+        const scoreEl = document.getElementById('quiz-score');
+        if (scoreEl) scoreEl.textContent = '';
+        document.querySelectorAll('.feedback').forEach(f => { f.textContent = ''; f.className = 'feedback'; });
+        failCount.clear();
+        commitSave();
+        updateProgress();
+        showToast('Alle Eingaben zurückgesetzt.');
+      }
+    });
+
+    // --- A4-Preview-Modus (ADR-0023) ------------------------------------
+    function setA4Preview(on) {
+      document.body.classList.toggle('a4-preview', on);
+      const btn = document.querySelector('[data-action="preview"]');
+      if (btn) {
+        btn.classList.toggle('is-active', on);
+        const lbl = btn.querySelector('.label');
+        if (lbl) lbl.textContent = on ? 'Vorschau aus' : 'A4-Vorschau';
+        btn.title = on ? 'A4-Vorschau verlassen' : 'A4-Druck-Vorschau ein-/ausschalten';
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+      const url = new URL(location.href);
+      if (on) url.searchParams.set('layout', 'a4');
+      else    url.searchParams.delete('layout');
+      history.replaceState(null, '', url);
+    }
+
+    // --- Topbar-Aktionen ------------------------------------------------
+    document.querySelector('.topbar nav').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      switch (btn.dataset.action) {
+        case 'export':      exportJSON();    break;
+        case 'export-html': exportHTML();    break;
+        case 'import':      triggerImport(); break;
+        case 'reset':       openDialog();    break;
+        case 'preview':     setA4Preview(!document.body.classList.contains('a4-preview')); break;
+      }
+    });
+
+    /* ============================================================
+       Mindmap-Werkzeug (Profil concept-map, Abweichung freigegeben 08.12.2026)
+       Stand als JSON im versteckten Feld #mm-daten → läuft über saveState/readUI
+       (ADR-0002, ADR-0037: auf HTML-Share nur HTMLShare.save, kein Browser-Speicher).
+       Optional: ?thema=… setzt das Thema in der Mitte einer leeren Mindmap.
+       ============================================================ */
+    const MM_W = 1000, MM_H = 680, MM_NS = 'http://www.w3.org/2000/svg';
+    // Farben je Hauptast (ADR-0038: kein Gold/Orange, Rot nur für Löschen)
+    const MM_FARBEN = ['#2460AE', '#1E7A4C', '#7B3FA0', '#00796B', '#6D4C41', '#AD1457', '#455A64', '#5C6BC0'];
+    const mmFeld  = document.getElementById('mm-daten');
+    const mmSvg   = document.querySelector('.mm-svg');
+    const mmText  = document.querySelector('.mm-text');
+    const mmKnopf = n => document.querySelector(`[data-mm="${n}"]`);
+    let mm = null, mmSel = null, mmUndo = [], mmZug = null;
+    const mmMess = document.createElement('canvas').getContext('2d');
+    const mmGroesse = new Map();   // id → {w, h} aus dem letzten Zeichnen (nicht gespeichert)
+
+    // Fertige Aufgabenstellungen: Link mit ?auftrag=<name>; setzt auch das Thema in eine leere Mindmap
+    const MM_AUFTRAEGE = {
+      // Beispiel, Aufruf mit ?auftrag=beispiel – je Thema einen Eintrag ergänzen
+      beispiel: {
+        thema: 'Fotosynthese',
+        auftrag: 'Fasse das Thema „Fotosynthese“ in einer Mindmap zusammen.',
+        schritte: [
+          'Lege diese vier Hauptäste an: Ort, Ausgangsstoffe, Produkte, Bedeutung.',
+          'Ergänze an jedem Hauptast mindestens zwei Unteräste.',
+          'Prüfe mit Buch oder Heft: Fehlt etwas? Hängt jeder Begriff am richtigen Ast? Wenn nicht, häng ihn um.'
+        ]
+      }
+    };
+    const mmAuftrag = (() => {
+      const k = new URLSearchParams(location.search).get('auftrag');
+      return k && Object.hasOwn(MM_AUFTRAEGE, k) ? MM_AUFTRAEGE[k] : null;
+    })();
+    if (mmAuftrag) {
+      const box = document.getElementById('mm-auftrag');
+      box.querySelector('strong').textContent = mmAuftrag.auftrag;
+      box.querySelector('ol').replaceChildren(...mmAuftrag.schritte.map(t => {
+        const li = document.createElement('li'); li.textContent = t; return li;
+      }));
+    }
+
+    function mmThemaAusUrl() {
+      const t = new URLSearchParams(location.search).get('thema') || (mmAuftrag && mmAuftrag.thema);
+      return t ? t.slice(0, 60) : '';
+    }
+    function mmLeer() { return { v: 1, next: 2, nodes: [{ id: 1, text: mmThemaAusUrl(), parent: 0, x: MM_W / 2, y: MM_H / 2 }] }; }
+    function mmLesen() {
+      try {
+        const d = JSON.parse(mmFeld.value);
+        if (d && d.v === 1 && Array.isArray(d.nodes) && d.nodes.length) return d;
+      } catch {}
+      return mmLeer();
+    }
+    function mmKnoten(id) { return mm.nodes.find(n => n.id === id); }
+    function mmKinder(id) { return mm.nodes.filter(n => n.parent === id); }
+    function mmTiefe(n) { let t = 0; while (n && n.parent) { n = mmKnoten(n.parent); t++; } return t; }
+    function mmHauptast(n) { while (n && n.parent && mmKnoten(n.parent).parent) n = mmKnoten(n.parent); return n; }
+    function mmFarbe(n) {
+      if (!n.parent) return 'var(--brand)';
+      const h = mmHauptast(n);
+      return MM_FARBEN[Math.max(0, mmKinder(1).indexOf(h)) % MM_FARBEN.length];
+    }
+    function mmAlle(id) { // Knoten und alle Nachfahren
+      const out = [mmKnoten(id)];
+      for (let i = 0; i < out.length; i++) mmKinder(out[i].id).forEach(k => out.push(k));
+      return out;
+    }
+
+    // --- Ändern ---------------------------------------------------------
+    function mmMerken() { mmUndo.push(JSON.stringify(mm)); if (mmUndo.length > 40) mmUndo.shift(); }
+    function mmSpeichern() {
+      mmFeld.value = (mm.nodes.length > 1 || mm.nodes[0].text) ? JSON.stringify(mm) : '';
+      markDirty(); updateProgress();
+    }
+    function mmBegrenzen(n) {
+      const g = mmGroesse.get(n.id) || { w: 140, h: 48 };
+      n.x = Math.round(Math.min(MM_W - g.w / 2 - 8, Math.max(g.w / 2 + 8, n.x)));
+      n.y = Math.round(Math.min(MM_H - g.h / 2 - 8, Math.max(g.h / 2 + 8, n.y)));
+    }
+    // Freier Platz für ein Kind von „eltern“; Begriffe aus „ohne“ zählen nicht (werden gerade verschoben)
+    function mmPlatz(eltern, ohne = new Set()) {
+      const geschw = mmKinder(eltern.id).filter(k => !ohne.has(k.id));
+      // Kandidaten nach Vorliebe; genommen wird der erste Platz, der keinen Begriff überdeckt
+      const kandidaten = [];
+      if (!eltern.parent) {
+        const w = geschw.map(k => Math.atan2((k.y - eltern.y) / 0.68, k.x - eltern.x)).sort((a, b) => a - b);
+        let winkel = -Math.PI / 2;
+        if (w.length === 1) winkel = w[0] + Math.PI;
+        else if (w.length > 1) {
+          let best = 0, start = 0;
+          for (let i = 0; i < w.length; i++) {
+            const a = w[i], b = i + 1 < w.length ? w[i + 1] : w[0] + 2 * Math.PI;
+            if (b - a > best) { best = b - a; start = a; }
+          }
+          winkel = start + best / 2;
+        }
+        [1, 1.25, 0.9, 1.5].forEach(r => [0, 0.3, -0.3, 0.6, -0.6].forEach(o =>
+          kandidaten.push([eltern.x + Math.cos(winkel + o) * 270 * r, eltern.y + Math.sin(winkel + o) * 180 * r])));
+      } else {
+        const opa = mmKnoten(eltern.parent);
+        const basis = Math.atan2(eltern.y - opa.y, eltern.x - opa.x);
+        [175, 230, 290].forEach(r => [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2].forEach(o =>
+          kandidaten.push([eltern.x + Math.cos(basis + o) * r, eltern.y + Math.sin(basis + o) * r * 0.75])));
+      }
+      const frei = ([x, y]) => {
+        if (x < 80 || x > MM_W - 80 || y < 30 || y > MM_H - 30) return false;
+        return mm.nodes.every(k => {
+          if (ohne.has(k.id)) return true;
+          const g = mmGroesse.get(k.id) || { w: 140, h: 48 };
+          return Math.abs(k.x - x) > (g.w + 150) / 2 + 10 || Math.abs(k.y - y) > (g.h + 48) / 2 + 10;
+        });
+      };
+      return kandidaten.find(frei) || kandidaten[0];
+    }
+    function mmNeu() {
+      const eltern = mmKnoten(mmSel) || mmKnoten(1);
+      mmMerken();
+      const [x, y] = mmPlatz(eltern);
+      const n = { id: mm.next++, text: '', parent: eltern.id, x: Math.round(x), y: Math.round(y) };
+      mmBegrenzen(n);
+      mm.nodes.push(n);
+      mmSel = n.id;
+      mmSpeichern(); mmRender(); mmPanel();
+      mmText.focus();
+    }
+    // Ast mit allen Unterästen an einen anderen Begriff hängen
+    function mmUmhaengen(id, zielId) {
+      const n = mmKnoten(id), ziel = mmKnoten(zielId), teil = mmAlle(id);
+      const offen = new Set(teil.map(k => k.id));
+      if (!n.parent || offen.has(zielId) || n.parent === zielId) return;
+      n.parent = zielId;
+      mm.nodes = mm.nodes.filter(k => !offen.has(k.id)).concat(teil);   // ans Ende: Farben der anderen bleiben
+      teil.forEach(k => {                                               // Eltern stehen vor ihren Kindern
+        [k.x, k.y] = mmPlatz(mmKnoten(k.parent), offen);
+        mmBegrenzen(k); offen.delete(k.id);
+      });
+      mmEntzerren();
+      showToast(`„${n.text || 'Begriff'}“ hängt jetzt an „${ziel.text || (ziel.parent ? 'Begriff' : 'Thema')}“.`);
+    }
+    async function mmLoeschen() {
+      const n = mmKnoten(mmSel);
+      if (!n || !n.parent) return;
+      const weg = mmAlle(n.id);
+      if (weg.length > 1) {
+        const ok = await askConfirm({ title: 'Ast löschen?', text: `„${n.text || 'Ohne Namen'}“ und ${weg.length - 1} Unteräste werden gelöscht.`, ok: 'Löschen', danger: true });
+        if (!ok) return;
+      }
+      mmMerken();
+      const ids = new Set(weg.map(k => k.id));
+      mm.nodes = mm.nodes.filter(k => !ids.has(k.id));
+      mmSel = n.parent;
+      mmSpeichern(); mmRender(); mmPanel();
+    }
+    function mmZurueck() {
+      if (!mmUndo.length) return;
+      mm = JSON.parse(mmUndo.pop());
+      if (!mmKnoten(mmSel)) mmSel = null;
+      mmSpeichern(); mmRender(); mmPanel();
+    }
+    function mmOrdnen() {
+      mmMerken();
+      const blaetter = id => { const k = mmKinder(id); return k.length ? k.reduce((s, c) => s + blaetter(c.id), 0) : 1; };
+      const gewicht = id => 1 + 0.6 * (blaetter(id) - 1);   // Hauptäste bekommen auch ohne Unteräste Platz
+      const wurzel = mmKnoten(1);
+      wurzel.x = MM_W / 2; wurzel.y = MM_H / 2;
+      function setze(id, von, bis, tiefe) {
+        const kinder = mmKinder(id);
+        const summe = kinder.reduce((s, c) => s + gewicht(c.id), 0) || 1;
+        let a = von;
+        kinder.forEach(c => {
+          const teil = (bis - von) * gewicht(c.id) / summe, mitte = a + teil / 2;
+          const r = [0, 1, 1.8, 2.45, 2.9][Math.min(tiefe, 4)];
+          c.x = Math.round(wurzel.x + Math.cos(mitte) * 230 * r);
+          c.y = Math.round(wurzel.y + Math.sin(mitte) * 150 * r);
+          mmBegrenzen(c);
+          setze(c.id, a, a + teil, tiefe + 1);
+          a += teil;
+        });
+      }
+      setze(1, -Math.PI / 2, 1.5 * Math.PI, 1);
+      mmRender(); mmEntzerren();
+      mmSpeichern(); mmRender();
+      showToast('Mindmap neu geordnet. „Rückgängig“ holt die alte Anordnung zurück.');
+    }
+
+    // Überlappende Begriffe auseinanderschieben (die Mitte bleibt stehen)
+    function mmEntzerren() {
+      const box = n => mmGroesse.get(n.id) || { w: 140, h: 48 };
+      for (let runde = 0; runde < 60; runde++) {
+        let bewegt = false;
+        for (let i = 0; i < mm.nodes.length; i++) for (let k = i + 1; k < mm.nodes.length; k++) {
+          const a = mm.nodes[i], b = mm.nodes[k], ga = box(a), gb = box(b);
+          const ox = (ga.w + gb.w) / 2 + 14 - Math.abs(a.x - b.x);
+          const oy = (ga.h + gb.h) / 2 + 12 - Math.abs(a.y - b.y);
+          if (ox <= 0 || oy <= 0) continue;
+          bewegt = true;
+          const fa = a.parent ? (b.parent ? 0.5 : 1) : 0, fb = 1 - fa;
+          if (ox / (ga.w + gb.w) < oy / (ga.h + gb.h)) {
+            const s = (a.x <= b.x ? -1 : 1) * (ox + 1);
+            a.x += s * fa; b.x -= s * fb;
+          } else {
+            const s = (a.y <= b.y ? -1 : 1) * (oy + 1);
+            a.y += s * fa; b.y -= s * fb;
+          }
+          mmBegrenzen(a); mmBegrenzen(b);
+        }
+        if (!bewegt) break;
+      }
+    }
+
+    // --- Zeichnen -------------------------------------------------------
+    function mmZeilen(text, wurzel) {
+      mmMess.font = `${wurzel ? 700 : 600} ${wurzel ? 26 : 20}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+      const max = wurzel ? 260 : 200, zeilen = [];
+      let z = '';
+      String(text).split(/\s+/).filter(Boolean).forEach(wort => {
+        const probe = z ? z + ' ' + wort : wort;
+        if (z && mmMess.measureText(probe).width > max) { zeilen.push(z); z = wort; } else z = probe;
+      });
+      if (z) zeilen.push(z);
+      const breite = Math.max(...zeilen.map(s => mmMess.measureText(s).width), 40);
+      return { zeilen, breite };
+    }
+    function mmEl(tag, attr) { const e = document.createElementNS(MM_NS, tag); for (const k in attr) e.setAttribute(k, attr[k]); return e; }
+    function mmRender() {
+      mmSvg.textContent = '';
+      const linien = mmEl('g', {}), knoten = mmEl('g', {});
+      mmSvg.append(linien, knoten);
+      mm.nodes.forEach(n => {
+        const tiefe = mmTiefe(n), farbe = mmFarbe(n), wurzel = !n.parent;
+        if (n.parent) {
+          const p = mmKnoten(n.parent), mx = (p.x + n.x) / 2;
+          linien.append(mmEl('path', { class: 'mm-linie', d: `M${p.x} ${p.y} C${mx} ${p.y} ${mx} ${n.y} ${n.x} ${n.y}`,
+            stroke: farbe, 'stroke-width': tiefe === 1 ? 7 : tiefe === 2 ? 4 : 2.5 }));
+        }
+        const leer = !n.text;
+        const { zeilen, breite } = mmZeilen(leer ? (wurzel ? 'Thema' : 'Begriff') : n.text, wurzel);
+        const lh = wurzel ? 31 : 25, pad = wurzel ? 16 : 12;
+        const w = breite + 2 * pad, h = Math.max(48, zeilen.length * lh + 2 * pad - 6);
+        mmGroesse.set(n.id, { w, h });
+        const g = mmEl('g', { class: 'mm-knoten' + (wurzel ? ' wurzel' : '') + (tiefe >= 2 ? ' tief' : '') + (mmSel === n.id ? ' gewaehlt' : '')
+            + (mmZug && mmZug.ziel === n.id ? ' ziel' : '') + (mmZug && mmZug.bewegt && mmZug.ids.has(n.id) ? ' zieht' : ''),
+          transform: `translate(${n.x} ${n.y})`, tabindex: 0, role: 'button', 'data-id': n.id,
+          'aria-label': (leer ? (wurzel ? 'Thema, noch leer' : 'Begriff, noch leer') : n.text) });
+        g.append(mmEl('rect', { class: 'mm-form', x: -w / 2, y: -h / 2, width: w, height: h, rx: wurzel ? 6 : 4,
+          fill: tiefe >= 2 ? '' : farbe, stroke: farbe }));
+        g.append(mmEl('rect', { class: 'mm-rahmen', x: -w / 2 - 6, y: -h / 2 - 6, width: w + 12, height: h + 12, rx: 6, fill: 'none' }));
+        const t = mmEl('text', { 'text-anchor': 'middle', fill: tiefe >= 2 ? '' : '#fff', class: leer ? 'leer' : '' });
+        zeilen.forEach((s, i) => {
+          const ts = mmEl('tspan', { x: 0, y: (i - (zeilen.length - 1) / 2) * lh, dy: '0.35em' });
+          ts.textContent = s; t.append(ts);
+        });
+        g.append(t);
+        knoten.append(g);
+      });
+    }
+    function mmPanel() {
+      const n = mmKnoten(mmSel);
+      mmText.disabled = !n;
+      mmText.value = n ? n.text : '';
+      mmText.placeholder = n ? (n.parent ? 'Begriff eintippen' : 'Thema eintippen') : 'Tippe erst auf einen Begriff';
+      mmKnopf('loeschen').disabled = !n || !n.parent;
+      mmKnopf('undo').disabled = !mmUndo.length;
+      mmKnopf('neu').textContent = n && n.parent ? '＋ Unterast' : '＋ Ast';
+    }
+
+    // --- Bedienen (Zeiger: Finger, Stift, Maus) -------------------------
+    function mmPunkt(e) {
+      const p = mmSvg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+      return p.matrixTransform(mmSvg.getScreenCTM().inverse());
+    }
+    const mmAnsage = document.querySelector('.mm-ansage');
+    // Begriff unter dem Finger, an den der gezogene Ast gehängt werden kann
+    function mmZielBei(p) {
+      const n = mmKnoten(mmZug.id);
+      if (!n.parent) return null;
+      const t = mm.nodes.find(k => {
+        const g = mmGroesse.get(k.id);
+        return g && !mmZug.ids.has(k.id) && k.id !== n.parent
+          && Math.abs(p.x - k.x) <= g.w / 2 + 4 && Math.abs(p.y - k.y) <= g.h / 2 + 4;
+      });
+      return t ? t.id : null;
+    }
+    mmSvg.addEventListener('pointerdown', e => {
+      if (mmZug) return;   // zweiter Finger stört das Ziehen nicht
+      const g = e.target.closest('.mm-knoten');
+      if (!g) { mmSel = null; mmRender(); mmPanel(); return; }
+      e.preventDefault();
+      const id = Number(g.dataset.id), p = mmPunkt(e);
+      const teil = mmAlle(id);
+      mmZug = { id, start: p, alt: teil.map(k => ({ k, x: k.x, y: k.y })), ids: new Set(teil.map(k => k.id)),
+                ziel: null, bewegt: false, pid: e.pointerId };
+      mmSvg.setPointerCapture(e.pointerId);
+      if (mmSel !== id) { mmSel = id; mmRender(); mmPanel(); }
+    });
+    mmSvg.addEventListener('pointermove', e => {
+      if (!mmZug || e.pointerId !== mmZug.pid) return;
+      const p = mmPunkt(e), dx = p.x - mmZug.start.x, dy = p.y - mmZug.start.y;
+      if (!mmZug.bewegt && Math.hypot(dx, dy) < 6) return;
+      if (!mmZug.bewegt) { mmMerken(); mmZug.bewegt = true; }
+      mmZug.alt.forEach(a => { a.k.x = Math.round(a.x + dx); a.k.y = Math.round(a.y + dy); mmBegrenzen(a.k); });
+      mmZug.ziel = mmZielBei(p);
+      const z = mmZug.ziel && mmKnoten(mmZug.ziel);
+      const ansage = z ? `Loslassen: an „${z.text || (z.parent ? 'Begriff' : 'Thema')}“ hängen` : '';
+      if (mmAnsage.textContent !== ansage) mmAnsage.textContent = ansage;
+      mmRender();
+    });
+    function mmZugEnde(e) {
+      if (!mmZug || e.pointerId !== mmZug.pid) return;
+      const zug = mmZug;
+      mmZug = null; mmAnsage.textContent = '';
+      if (zug.bewegt) {
+        if (zug.ziel && e.type === 'pointerup') mmUmhaengen(zug.id, zug.ziel);
+        mmSpeichern(); mmRender();
+      }
+      mmPanel();
+    }
+    mmSvg.addEventListener('pointerup', mmZugEnde);
+    mmSvg.addEventListener('pointercancel', mmZugEnde);
+    mmSvg.addEventListener('keydown', e => {
+      const g = e.target.closest('.mm-knoten');
+      if (g && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault(); mmSel = Number(g.dataset.id); mmRender(); mmPanel(); mmText.focus();
+      }
+    });
+    let mmTippStand = null;
+    mmText.addEventListener('focus', () => { mmTippStand = JSON.stringify(mm); });
+    mmText.addEventListener('input', () => {
+      const n = mmKnoten(mmSel); if (!n) return;
+      if (mmTippStand) { mmUndo.push(mmTippStand); mmTippStand = null; }
+      n.text = mmText.value.slice(0, 60);
+      mmSpeichern(); mmRender(); mmPanel();
+    });
+    mmText.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); mmText.blur(); } });
+    document.querySelector('.mm-knoepfe').addEventListener('click', e => {
+      const a = e.target.closest('[data-mm]')?.dataset.mm;
+      if (a === 'neu') mmNeu();
+      if (a === 'loeschen') mmLoeschen();
+      if (a === 'undo') mmZurueck();
+      if (a === 'ordnen') mmOrdnen();
+    });
+
+    // writeUI erweitern: geladene Stände, Import und Zurücksetzen zeichnen die Mindmap neu
+    const _mmWriteUI = writeUI;
+    writeUI = function (data) {
+      _mmWriteUI(data);
+      mm = mmLesen(); mmSel = null; mmUndo = [];
+      mmRender(); mmPanel();
+    };
+    mm = mmLesen(); mmRender(); mmPanel();
+
+    // HTML-Share „Als PDF speichern“: Blatt aus dem aktuellen Stand (Leitfaden Abschnitt 8)
+    window.HTMLSharePrint = function () {
+      const blatt = document.createElement('div');
+      blatt.style.cssText = 'font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#000;background:#fff;padding:0;';
+      const h = document.createElement('h1');
+      h.style.cssText = 'font-size:18pt;margin:0 0 8pt;';
+      h.textContent = 'Mindmap: ' + (mmKnoten(1).text || '…');
+      const bild = mmSvg.cloneNode(true);
+      bild.style.cssText = 'width:100%;min-width:0;height:auto;display:block;';
+      bild.querySelectorAll('.mm-rahmen').forEach(r => r.remove());
+      bild.querySelectorAll('.tief .mm-form').forEach(r => r.setAttribute('fill', '#fff'));
+      bild.querySelectorAll('.tief text').forEach(t => t.setAttribute('fill', '#000'));
+      blatt.append(h, bild);
+      const erkl = document.getElementById('mm-erklaerung').value.trim();
+      if (erkl) {
+        const h2 = document.createElement('h2'); h2.style.cssText = 'font-size:13pt;margin:14pt 0 4pt;';
+        h2.textContent = 'Meine Erklärung';
+        const p = document.createElement('p'); p.style.cssText = 'font-size:11pt;white-space:pre-wrap;margin:0;';
+        p.textContent = erkl;
+        blatt.append(h2, p);
+      }
+      return blatt;
+    };
+
+    // --- Initial laden --------------------------------------------------
+
+    // ADR-0020: Wenn die Datei aus einem HTML-Export stammt, übernimm den
+    // eingebetteten State in den Speicher, bevor wir laden.
+    const embedded = document.getElementById('embedded-state');
+    if (embedded && embedded.textContent.trim()) {
+      try {
+        speicherSchreiben(STORAGE_KEY, embedded.textContent);
+        // Nicht direkt Toast — kommt erst nachdem UI da ist
+        setTimeout(() => showToast('Eingebettete Antworten geladen.'), 200);
+      } catch (e) { console.warn('Embedded state load failed', e); }
+    }
+
+    // Canvas-Module initialisieren (vor writeUI, damit Pixel ankommen)
+    initAllCanvases();
+
+    const initial = loadState();
+    writeUI(initial);
+    applyRevealedState(initial._revealed || {});
+
+    // ADR-0037: Auf HTML-Share gibt es keinen Export (Antworten samt Name dürfen die Seite nicht verlassen);
+    // A4-Vorschau und Drucken bleiben. Den gespeicherten Stand holt die Seite vom Server.
+    if (AUF_HTMLSHARE) {
+      // Kein Namensfeld auf HTML-Share: Es würde mit „Eingaben speichern“ an den Server gehen.
+      const nameFeld = document.getElementById('meta-name');
+      if (nameFeld) (nameFeld.closest('.meta-field') || nameFeld).remove();
+      document.querySelectorAll('[data-action="import"],[data-action="export"],[data-action="export-html"]')
+        .forEach(b => { b.hidden = true; b.style.display = 'none'; });
+      // Hinweis für die Kinder: Code aufschreiben (Safari vergisst das Gerät nach 7 Tagen ohne Besuch)
+      if (window.HTMLShare && !HTMLShare.readOnly) {
+        const h = document.createElement('div');
+        h.className = 'box code-hinweis'; h.setAttribute('role', 'note');
+        h.textContent = '💾 Schreib dir den Code auf, den die Seite dir beim ersten Speichern zeigt. Sind deine Antworten mal weg, tipp unten rechts auf das Feld und gib den Code ein.';
+        const ziel = document.querySelector('.lernziel') || document.querySelector('main section, main');
+        if (ziel) ziel.parentNode.insertBefore(h, ziel.classList && ziel.classList.contains('lernziel') ? ziel : ziel.firstChild);
+      }
+      if (window.HTMLShare && HTMLShare.load) {
+        HTMLShare.load().then(s => {
+          if (!s || typeof s !== 'object') return;
+          Object.keys(s).forEach(k => { if (typeof s[k] === 'string') HS_STAND[k] = s[k]; });
+          const d = loadState();
+          if (Object.keys(d).length) { writeUI(d); applyRevealedState(d._revealed || {}); }
+          document.dispatchEvent(new CustomEvent('speicher-geladen'));
+        }).catch(() => {});
+      }
+    }
+    bindAutoSave();
+    updateProgress();
+
+    if (TEACHER_MODE) {
+      document.querySelectorAll('.hint-content, .solution-content').forEach(el => el.hidden = false);
+    }
+
+    // A4-Preview aus URL initialisieren
+    if (new URLSearchParams(location.search).get('layout') === 'a4') {
+      setA4Preview(true);
+    }
+
+    // ADR-0036: Auf iPad/iPhone feuert beforeunload oft nicht — beim Wegwechseln sichern
+    const sichern = () => { if (saveDot.classList.contains('dirty')) commitSave(); };
+    window.addEventListener('beforeunload', sichern);
+    window.addEventListener('pagehide', sichern);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) sichern(); });
+  </script>
+
+</body>
+</html>

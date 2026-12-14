@@ -84,6 +84,15 @@ Das komplette Pattern liegt als kopierbares Snippet in [`templates/snippets/conc
 
 Auf Smartphone schwer bedienbar (Knoten und Verbindungen brauchen Platz). Optional Hinweis im Header: „Diese Aufgabe funktioniert am besten am Tablet oder Laptop." Mindestbreite des Canvas: 600 px.
 
+### 7. Variante: freie Mindmap
+
+Sollen die Schüler:innen die Begriffe **selbst finden**, nimm [`templates/mindmap-boilerplate.html`](../templates/mindmap-boilerplate.html) statt des Snippets:
+
+- Thema in der Mitte, Hauptäste, Unteräste; die Linien zeichnet die Seite (SVG, kein Stift-Canvas)
+- Ziehen verschiebt einen Begriff samt Unterästen; **auf einen anderen Begriff gezogen, hängt er danach dort**. Ziel wird umrandet, „Rückgängig" hilft
+- **Immer eine konkrete Aufgabenstellung** über der Zeichenfläche: Hauptäste nennen oder ihre Zahl, Mindestzahl Unteräste, Quelle zum Prüfen. Fest in `#mm-auftrag` oder je Thema in `MM_AUFTRAEGE` (Link mit `?auftrag=<name>`)
+- `ONEPAGER_SLUG` je Seite neu setzen
+
 ## Empfohlene Module
 
 | Modul | Empfehlung |

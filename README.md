@@ -122,6 +122,7 @@ adr/                  Architecture Decision Records (universell)
 profiles/             Einsatz-Profile (style-guide-artig)
 templates/
   onepager-boilerplate.html    fertiges Template (interaktiv, mit Persistenz)
+  mindmap-boilerplate.html     freie Mindmap (Äste umhängen, Aufgabenstellung je Thema)
   infoseite-boilerplate.html   schlankes Template für statische Info-Seiten
   praesentation-boilerplate.html  Beamer-Foliensatz (Design v4 „Schule“)
   fachwoerter-boilerplate.html Fachwörter-Training (Blaupause mit Datenblock)
